@@ -197,7 +197,7 @@ the voltage runs out. Integrates every power so that the energy balance can be c
   isnothing(__ovr_E_mag__guess) || (__guesses[E_mag] = __ovr_E_mag__guess)
 
   ### Initialization Equations
-  push!(__initialization_eqs, drive.motor.w ~ 0)
+  push!(__initialization_eqs, drive.machine.motor.w ~ 0)
   push!(__initialization_eqs, load.phi ~ 0)
   push!(__initialization_eqs, E_dc ~ 0)
   push!(__initialization_eqs, E_loss ~ 0)
@@ -206,10 +206,10 @@ the voltage runs out. Integrates every power so that the energy balance can be c
   __assertions = []
 
   ### Equations
-  push!(__eqs, ModelingToolkit.D_nounits(E_dc) ~ drive.inverter.v_dc * drive.inverter.i_dc)
-  push!(__eqs, ModelingToolkit.D_nounits(E_loss) ~ drive.motor.P_cu + drive.motor.P_fe + drive.inverter.P_loss)
-  push!(__eqs, E_kin ~ 0.5 * (drive.motor.J + load.J) * load.w ^ 2)
-  push!(__eqs, E_mag ~ 0.75 * (drive.motor.Ld * drive.motor.i_d ^ 2 + drive.motor.Lq * drive.motor.i_q ^ 2))
+  push!(__eqs, ModelingToolkit.D_nounits(E_dc) ~ drive.machine.inverter.v_dc * drive.machine.inverter.i_dc)
+  push!(__eqs, ModelingToolkit.D_nounits(E_loss) ~ drive.machine.motor.P_cu + drive.machine.motor.P_fe + drive.machine.inverter.P_loss)
+  push!(__eqs, E_kin ~ 0.5 * (drive.machine.motor.J + load.J) * load.w ^ 2)
+  push!(__eqs, E_mag ~ 0.75 * (drive.machine.motor.Ld * drive.machine.motor.i_d ^ 2 + drive.machine.motor.Lq * drive.machine.motor.i_q ^ 2))
   push!(__eqs, connect(battery_voltage.y, battery.V))
   push!(__eqs, connect(battery.p, drive.dc_p))
   push!(__eqs, connect(battery.n, drive.dc_n, ground.g))

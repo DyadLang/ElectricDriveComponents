@@ -8,18 +8,20 @@ speed and DC voltage, from the steady-state voltage equations. Set `enable = fal
 `k_v` is the part of the available voltage that the reference may plan to use. The rest is
 left for the current controller to act with. If no d-axis current satisfies the limit, the
 output is the one that needs the least voltage.
+
+It works in continuous time and on a clock, so it can be part of a sampled controller.
 """
-component FieldWeakeningReference
+component FieldWeakeningReference@[input clk]
   "Requested quadrature-axis current"
-  i_q_in = RealInput() {^i_q_in}
+  i_q_in = RealInput@[clk]() {^i_q_in}
   "Rotor speed (mechanical)"
-  w = RealInput() {^w}
+  w = RealInput@[clk]() {^w}
   "DC voltage"
-  v_dc = RealInput() {^v_dc}
+  v_dc = RealInput@[clk]() {^v_dc}
   "Direct-axis current reference"
-  i_d_ref = RealOutput() {^i_d_ref}
+  i_d_ref = RealOutput@[clk]() {^i_d_ref}
   "Quadrature-axis current reference"
-  i_q_ref = RealOutput() {^i_q_ref}
+  i_q_ref = RealOutput@[clk]() {^i_q_ref}
   "Turns field weakening on"
   parameter enable::Boolean = true
   "Peak phase current limit"

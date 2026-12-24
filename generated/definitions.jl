@@ -218,6 +218,7 @@ end
 
 include("AveragedInverter_definition.jl")
 include("Clarke_definition.jl")
+include("CurrentControlledPMSM_definition.jl")
 include("CurrentReference_definition.jl")
 include("DQCurrentController_definition.jl")
 include("DQCurrentSensor_definition.jl")

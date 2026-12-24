@@ -11,6 +11,7 @@ end
 
 include("AveragedInverter_experiment.jl")
 include("Clarke_experiment.jl")
+include("CurrentControlledPMSM_experiment.jl")
 include("CurrentReference_experiment.jl")
 include("DQCurrentController_experiment.jl")
 include("DQCurrentSensor_experiment.jl")

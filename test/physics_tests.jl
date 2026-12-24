@@ -45,7 +45,7 @@ end
 @testset "Drive run-up at $V V" for V in (375.0, 280.0)
     r = T.DriveRunUpTransient(V_dc = V)
     m = symbolic_container(r)
-    d, s = m.drive, r.sol
+    d, s = m.drive.machine, r.sol
     @test successful_retcode(s)
     @test maximum(s[d.motor.tau_em]) ≈ 281.7 rtol = 2e-3    # 1.5p(psi*iq + (Ld-Lq)*id*iq) at 355 A
     @test maximum(s[d.motor.i_s]) <= 355 * 1.001
@@ -65,7 +65,7 @@ end
 
 @testset "Digital drive follows the continuous one" begin
     r, rd = T.DriveRunUpTransient(), T.DriveRunUpDigitalTransient()
-    m, md = symbolic_container(r).drive.motor, symbolic_container(rd).drive.motor
+    m, md = symbolic_container(r).drive.machine.motor, symbolic_container(rd).drive.machine.motor
     for (a, b) in ((m.i_d, md.i_d), (m.i_q, md.i_q))
         @test r.sol(0.1, idxs = a) ≈ rd.sol(0.1, idxs = b) atol = 1
     end

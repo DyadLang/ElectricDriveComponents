@@ -20,6 +20,7 @@ include("test_internals.jl")
 @testset "`ElectricDriveComponents`" begin
 include("AveragedInverter_test.jl")
 include("Clarke_test.jl")
+include("CurrentControlledPMSM_test.jl")
 include("CurrentReference_test.jl")
 include("DQCurrentController_test.jl")
 include("DQCurrentSensor_test.jl")

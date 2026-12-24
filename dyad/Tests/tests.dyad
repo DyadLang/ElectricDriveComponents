@@ -145,14 +145,14 @@ test component DriveRunUp
   "Change of the energy stored in the windings since the start"
   variable E_mag::Energy
 relations
-  initial drive.motor.w = 0
+  initial drive.machine.motor.w = 0
   initial load.phi = 0
   initial E_dc = 0
   initial E_loss = 0
-  der(E_dc) = drive.inverter.v_dc * drive.inverter.i_dc
-  der(E_loss) = drive.motor.P_cu + drive.motor.P_fe + drive.inverter.P_loss
-  E_kin = 0.5 * (drive.motor.J + load.J) * load.w ^ 2
-  E_mag = 0.75 * (drive.motor.Ld * drive.motor.i_d ^ 2 + drive.motor.Lq * drive.motor.i_q ^ 2)
+  der(E_dc) = drive.machine.inverter.v_dc * drive.machine.inverter.i_dc
+  der(E_loss) = drive.machine.motor.P_cu + drive.machine.motor.P_fe + drive.machine.inverter.P_loss
+  E_kin = 0.5 * (drive.machine.motor.J + load.J) * load.w ^ 2
+  E_mag = 0.75 * (drive.machine.motor.Ld * drive.machine.motor.i_d ^ 2 + drive.machine.motor.Lq * drive.machine.motor.i_q ^ 2)
   connect(battery_voltage.y, battery.V)
   connect(battery.p, drive.dc_p)
   connect(battery.n, drive.dc_n, ground.g)

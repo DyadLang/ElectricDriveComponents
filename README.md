@@ -18,7 +18,8 @@ doesn't have to resolve the PWM.
 | `FieldWeakeningReference` | Field weakening for motors that normally run with `i_d = 0`. Plain algebra, so it suits code generation |
 | `DQCurrentController` | Continuous d/q current controller with decoupling, a circular voltage limit and anti-windup |
 | `DigitalDQCurrentController` | The same controller sampled every `Ts`, with a one-sample computing delay. `DiscreteDQCurrentController` is the clocked core |
-| `PMSMDrive` | All of the above connected into a torque-controlled drive |
+| `CurrentControlledPMSM` | Motor, inverter and current controller connected, with d/q current references as inputs |
+| `PMSMDrive` | `CurrentReference` and `CurrentControlledPMSM` connected into a torque-controlled drive |
 | `Clarke`, `InverseClarke`, `Park`, `InversePark` | Reference-frame transforms |
 | `DQCurrentSensor`, `DQVoltageSource`, `DQPort` | Measurement, source and connector in the d/q frame |
 | `LossyGear` | Gear with the same efficiency in both power directions |

@@ -17,6 +17,8 @@ speed and DC voltage, from the steady-state voltage equations. Set `enable = fal
 left for the current controller to act with. If no d-axis current satisfies the limit, the
 output is the one that needs the least voltage.
 
+It works in continuous time and on a clock, so it can be part of a sampled controller.
+
 ## Parameters:
 
 | Name         | Description                         | Units  |   Default value |

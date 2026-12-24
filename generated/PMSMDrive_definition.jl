@@ -5,14 +5,10 @@
 
 
 @doc Markdown.doc"""
-   PMSMDrive(; name, digital, Ts, inverter_loss, iron_loss, field_weakening, i_max, P_max, k_v, m_max, w_bw, w_dist, p, Rs, Ld, Lq, psi_m, J, inverter_loss__V_on, inverter_loss__R_on, inverter_loss__E_sw, inverter_loss__V_ref, inverter_loss__f_sw, iron_loss__P_h, iron_loss__P_e, iron_loss__w_ref, __overrides)
+   PMSMDrive(; name, digital, Ts, with_delay, inverter_loss, iron_loss, field_weakening, i_max, P_max, k_v, m_max, w_bw, w_dist, p, Rs, Ld, Lq, psi_m, J, inverter_loss__V_on, inverter_loss__R_on, inverter_loss__E_sw, inverter_loss__V_ref, inverter_loss__f_sw, iron_loss__P_h, iron_loss__P_e, iron_loss__w_ref, __overrides)
 
-Torque-controlled motor drive: `CurrentReference`, current controller, `AveragedInverter`,
-current sensor and `PMSM`, ready to connect to a DC supply and a shaft.
-
-The controller uses the motor's own parameters. `digital = false` uses the continuous
-current controller. `digital = true` uses the one sampled every `Ts`, with a one-sample
-computing delay. A model with the digital controller can't be linearized.
+Torque-controlled motor drive: `CurrentReference` followed by `CurrentControlledPMSM`, ready to
+connect to a DC supply and a shaft. See those two components for the control options.
 
 ## Parameters:
 
@@ -20,6 +16,7 @@ computing delay. A model with the digital controller can't be linearized.
 | ------------ | ----------------------------------- | ------ | --------------- |
 | `digital`         | Uses the sampled current controller                         | --  |   false |
 | `Ts`         | Sample period of the digital current controller                         | --  |   5e-5 |
+| `with_delay`         | Adds the average delay of the sampled controller, `1.5*Ts`, to the continuous one                         | --  |   false |
 | `inverter_loss`         | Inverter loss model                         | --  |   InverterLos....Lossless() |
 | `iron_loss`         | Motor iron-loss model                         | --  |   IronLossModel.Lossless() |
 | `field_weakening`         | Turns field weakening on                         | --  |   true |
@@ -45,7 +42,7 @@ computing delay. A model with the digital controller can't be linearized.
  * `housing` - This connector represents a rotational spline with angle and torque as the potential and flow variables, respectively. ([`Spline`](@ref))
  * `tau_max` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
-@component function PMSMDrive(; name = nothing, var"digital"=false, var"Ts"=0.00005, var"inverter_loss"=ElectricDriveComponents.InverterLossModel.Lossless(), var"iron_loss"=ElectricDriveComponents.IronLossModel.Lossless(), var"field_weakening"=true, var"i_max"=Float64(40), var"P_max"=Float64(1000000000.0), var"k_v"=0.98, var"m_max"=0.95, var"w_bw"=2 * pi * 1000, var"p"=Float64(4), var"Rs"=0.2, var"Ld"=0.0005, var"Lq"=0.0005, var"psi_m"=0.052, var"J"=0.0002, var"w_dist"=nothing, var"inverter_loss__V_on"=nothing, var"inverter_loss__R_on"=nothing, var"inverter_loss__E_sw"=nothing, var"inverter_loss__V_ref"=nothing, var"inverter_loss__f_sw"=nothing, var"iron_loss__P_h"=nothing, var"iron_loss__P_e"=nothing, var"iron_loss__w_ref"=nothing, __overrides = Dict{String, Any}())
+@component function PMSMDrive(; name = nothing, var"digital"=false, var"Ts"=0.00005, var"with_delay"=false, var"inverter_loss"=ElectricDriveComponents.InverterLossModel.Lossless(), var"iron_loss"=ElectricDriveComponents.IronLossModel.Lossless(), var"field_weakening"=true, var"i_max"=Float64(40), var"P_max"=Float64(1000000000.0), var"k_v"=0.98, var"m_max"=0.95, var"w_bw"=2 * pi * 1000, var"p"=Float64(4), var"Rs"=0.2, var"Ld"=0.0005, var"Lq"=0.0005, var"psi_m"=0.052, var"J"=0.0002, var"w_dist"=nothing, var"inverter_loss__V_on"=nothing, var"inverter_loss__R_on"=nothing, var"inverter_loss__E_sw"=nothing, var"inverter_loss__V_ref"=nothing, var"inverter_loss__f_sw"=nothing, var"iron_loss__P_h"=nothing, var"iron_loss__P_e"=nothing, var"iron_loss__w_ref"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -66,6 +63,7 @@ computing delay. A model with the digital controller can't be linearized.
   ### Keyword argument overrides
   haskey(__overrides, "digital") && (digital = pop!(__overrides, "digital"))
   haskey(__overrides, "Ts") && (Ts = pop!(__overrides, "Ts"))
+  haskey(__overrides, "with_delay") && (with_delay = pop!(__overrides, "with_delay"))
   haskey(__overrides, "inverter_loss") && (inverter_loss = pop!(__overrides, "inverter_loss"))
   haskey(__overrides, "iron_loss") && (iron_loss = pop!(__overrides, "iron_loss"))
   haskey(__overrides, "field_weakening") && (field_weakening = pop!(__overrides, "field_weakening"))
@@ -235,31 +233,9 @@ computing delay. A model with the digital controller can't be linearized.
   # Subcomponent reference of type ElectricDriveComponents.CurrentReference
   __sub_reference_overrides = __pop_subcomponent_overrides!(__overrides, "reference")
   push!(__systems, @named reference = ElectricDriveComponents.CurrentReference(; field_weakening=field_weakening, i_max=i_max, P_max=P_max, k_v=k_v, m_max=m_max, p=p, Rs=Rs, Ld=Ld, Lq=Lq, psi_m=psi_m, __overrides = __sub_reference_overrides))
-  # Subcomponent control of type ElectricDriveComponents.DQCurrentController
-  __sub_control_overrides = __pop_subcomponent_overrides!(__overrides, "control")
-  if !digital
-    push!(__systems, @named control = ElectricDriveComponents.DQCurrentController(; w_bw=w_bw, w_dist=w_dist, m_max=m_max, p=p, Rs=Rs, Ld=Ld, Lq=Lq, psi_m=psi_m, __overrides = __sub_control_overrides))
-  end
-  # Subcomponent digital_control of type ElectricDriveComponents.DigitalDQCurrentController
-  __sub_digital_control_overrides = __pop_subcomponent_overrides!(__overrides, "digital_control")
-  if digital
-    push!(__systems, @named digital_control = ElectricDriveComponents.DigitalDQCurrentController(; Ts=Ts, w_bw=w_bw, w_dist=w_dist, m_max=m_max, p=p, Rs=Rs, Ld=Ld, Lq=Lq, psi_m=psi_m, __overrides = __sub_digital_control_overrides))
-  end
-  # Subcomponent inverter of type ElectricDriveComponents.AveragedInverter
-  __sub_inverter_overrides = __pop_subcomponent_overrides!(__overrides, "inverter")
-  push!(__systems, @named inverter = ElectricDriveComponents.AveragedInverter(; loss=inverter_loss, m_max=m_max, __overrides = __sub_inverter_overrides))
-  # Subcomponent current_sensor of type ElectricDriveComponents.DQCurrentSensor
-  __sub_current_sensor_overrides = __pop_subcomponent_overrides!(__overrides, "current_sensor")
-  push!(__systems, @named current_sensor = ElectricDriveComponents.DQCurrentSensor(; __overrides = __sub_current_sensor_overrides))
-  # Subcomponent motor of type ElectricDriveComponents.PMSM
-  __sub_motor_overrides = __pop_subcomponent_overrides!(__overrides, "motor")
-  push!(__systems, @named motor = ElectricDriveComponents.PMSM(; iron_loss=iron_loss, J=J, p=p, Rs=Rs, Ld=Ld, Lq=Lq, psi_m=psi_m, __overrides = __sub_motor_overrides))
-  # Subcomponent speed_sensor of type RotationalComponents.Sensors.VelocitySensor
-  __sub_speed_sensor_overrides = __pop_subcomponent_overrides!(__overrides, "speed_sensor")
-  push!(__systems, @named speed_sensor = RotationalComponents.Sensors.VelocitySensor(; __overrides = __sub_speed_sensor_overrides))
-  # Subcomponent voltage_sensor of type ElectricalComponents.Analog.Sensors.VoltageSensor
-  __sub_voltage_sensor_overrides = __pop_subcomponent_overrides!(__overrides, "voltage_sensor")
-  push!(__systems, @named voltage_sensor = ElectricalComponents.Analog.Sensors.VoltageSensor(; __overrides = __sub_voltage_sensor_overrides))
+  # Subcomponent machine of type ElectricDriveComponents.CurrentControlledPMSM
+  __sub_machine_overrides = __pop_subcomponent_overrides!(__overrides, "machine")
+  push!(__systems, @named machine = ElectricDriveComponents.CurrentControlledPMSM(; digital=digital, Ts=Ts, with_delay=with_delay, inverter_loss=inverter_loss, iron_loss=iron_loss, w_bw=w_bw, w_dist=w_dist, m_max=m_max, J=J, p=p, Rs=Rs, Ld=Ld, Lq=Lq, psi_m=psi_m, __overrides = __sub_machine_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -267,8 +243,6 @@ computing delay. A model with the digital controller can't be linearized.
   ### Guesses
 
   ### Initialization Equations
-  push!(__initialization_eqs, motor.i_d ~ 0)
-  push!(__initialization_eqs, motor.i_q ~ 0)
 
   ### Assertions
   __assertions = []
@@ -276,35 +250,14 @@ computing delay. A model with the digital controller can't be linearized.
   ### Equations
   push!(__eqs, connect(tau_ref, reference.tau_ref))
   push!(__eqs, connect(reference.tau_max, tau_max))
-  push!(__eqs, connect(dc_p, inverter.dc_p, voltage_sensor.p))
-  push!(__eqs, connect(dc_n, inverter.dc_n, voltage_sensor.n))
-  push!(__eqs, connect(inverter.port, current_sensor.a))
-  push!(__eqs, connect(current_sensor.b, motor.port))
-  push!(__eqs, connect(motor.shaft, shaft, speed_sensor.spline))
-  push!(__eqs, connect(motor.housing, housing))
-  push!(__eqs, connect(speed_sensor.w, reference.w))
-  push!(__eqs, connect(voltage_sensor.v, reference.v_dc))
-
-  ### Control Structures
-  if digital
-    push!(__eqs, connect(reference.i_d_ref, digital_control.i_d_ref))
-    push!(__eqs, connect(reference.i_q_ref, digital_control.i_q_ref))
-    push!(__eqs, connect(current_sensor.i_d, digital_control.i_d))
-    push!(__eqs, connect(current_sensor.i_q, digital_control.i_q))
-    push!(__eqs, connect(speed_sensor.w, digital_control.w))
-    push!(__eqs, connect(voltage_sensor.v, digital_control.v_dc))
-    push!(__eqs, connect(digital_control.v_d, inverter.v_d_ref))
-    push!(__eqs, connect(digital_control.v_q, inverter.v_q_ref))
-  else
-    push!(__eqs, connect(reference.i_d_ref, control.i_d_ref))
-    push!(__eqs, connect(reference.i_q_ref, control.i_q_ref))
-    push!(__eqs, connect(current_sensor.i_d, control.i_d))
-    push!(__eqs, connect(current_sensor.i_q, control.i_q))
-    push!(__eqs, connect(speed_sensor.w, control.w))
-    push!(__eqs, connect(voltage_sensor.v, control.v_dc))
-    push!(__eqs, connect(control.v_d, inverter.v_d_ref))
-    push!(__eqs, connect(control.v_q, inverter.v_q_ref))
-  end
+  push!(__eqs, connect(dc_p, machine.dc_p))
+  push!(__eqs, connect(dc_n, machine.dc_n))
+  push!(__eqs, connect(reference.i_d_ref, machine.i_d_ref))
+  push!(__eqs, connect(reference.i_q_ref, machine.i_q_ref))
+  push!(__eqs, connect(machine.shaft, shaft))
+  push!(__eqs, connect(machine.housing, housing))
+  push!(__eqs, connect(machine.w, reference.w))
+  push!(__eqs, connect(machine.v_dc, reference.v_dc))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)
