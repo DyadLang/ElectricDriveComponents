@@ -1,0 +1,27 @@
+"The first model from the README: a drive on a 270 V battery that spins up an inertia."
+example component FirstDrive
+  battery_voltage = BlockComponents.Sources.Constant(k = 270)
+  battery = ElectricalComponents.Analog.Sources.VoltageSource()
+  ground = ElectricalComponents.Analog.Basic.Ground()
+  torque = BlockComponents.Sources.Step(height = 3.5, start_time = 0.01)
+  drive = ElectricDriveComponents.PMSMDrive()
+  load = RotationalComponents.Components.Inertia(J = 1e-3)
+  fixed = RotationalComponents.Components.Fixed()
+relations
+  initial load.phi = 0
+  initial load.w = 0
+  connect(battery_voltage.y, battery.V)
+  connect(battery.p, drive.dc_p)
+  connect(battery.n, drive.dc_n, ground.g)
+  connect(torque.y, drive.tau_ref)
+  connect(drive.shaft, load.spline_a)
+  connect(drive.housing, fixed.spline)
+metadata {
+  "Dyad": {"tests": {"case1": {"stop": 0.1, "abstol": 1e-7, "reltol": 1e-7, "atol": {"load.w": 0.5}, "expect": {"signals": ["load.w"]}}}}
+}
+end
+
+analysis FirstDriveTransient
+  extends TransientAnalysis(stop = 0.1, abstol = 1e-7, reltol = 1e-7)
+  model = FirstDrive()
+end

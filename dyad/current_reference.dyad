@@ -1,0 +1,153 @@
+"""
+Field weakening for a motor that normally runs with `i_d = 0`.
+
+Finds the smallest negative d-axis current that lets the motor carry `i_q_in` at the present
+speed and DC voltage, from the steady-state voltage equations. Set `enable = false` to hold
+`i_d_ref = 0`. The amplitude stays within `i_max`, and the d axis has priority.
+
+`k_v` is the part of the available voltage that the reference may plan to use. The rest is
+left for the current controller to act with. If no d-axis current satisfies the limit, the
+output is the one that needs the least voltage.
+"""
+component FieldWeakeningReference
+  "Requested quadrature-axis current"
+  i_q_in = RealInput() {^i_q_in}
+  "Rotor speed (mechanical)"
+  w = RealInput() {^w}
+  "DC voltage"
+  v_dc = RealInput() {^v_dc}
+  "Direct-axis current reference"
+  i_d_ref = RealOutput() {^i_d_ref}
+  "Quadrature-axis current reference"
+  i_q_ref = RealOutput() {^i_q_ref}
+  "Turns field weakening on"
+  parameter enable::Boolean = true
+  "Peak phase current limit"
+  parameter i_max::Current = 40
+  "Part of the available voltage used for planning"
+  parameter k_v::Real = 0.98
+  "Usable part of the linear modulation range"
+  parameter m_max::Real = 0.95
+  "Number of pole pairs"
+  parameter p::Real = 4
+  "Phase resistance"
+  parameter Rs::Resistance = 0.2
+  "Direct-axis inductance"
+  parameter Ld::Inductance = 0.5e-3
+  "Quadrature-axis inductance"
+  parameter Lq::Inductance = 0.5e-3
+  "Magnet flux linkage, peak"
+  parameter psi_m::MagneticFlux = 0.052
+  "Requested q-axis current inside the current limit"
+  variable i_q_lim::Current
+  "Planned peak phase voltage"
+  variable v_plan::Voltage
+  "Electrical angular frequency"
+  variable w_e::AngularVelocity
+  "Quadratic coefficient of the squared voltage in i_d"
+  variable qa::Real
+  "Half the linear coefficient of the squared voltage in i_d"
+  variable qb::Real
+  "Squared voltage at i_d = 0 minus the squared limit"
+  variable qc::Real
+  "Direct-axis current that puts the voltage on the limit"
+  variable i_d_fw::Current
+relations
+  w_e = p * w
+  v_plan = k_v * m_max * v_dc / sqrt(3)
+  i_q_lim = min(max(i_q_in, -i_max), i_max)
+  # |v|^2 = qa*i_d^2 + 2*qb*i_d + qc + v_plan^2
+  qa = Rs ^ 2 + (w_e * Ld) ^ 2
+  qb = w_e * Ld * w_e * psi_m + Rs * i_q_lim * w_e * (Ld - Lq)
+  qc = (w_e * Lq * i_q_lim) ^ 2 + (Rs * i_q_lim + w_e * psi_m) ^ 2 - v_plan ^ 2
+  i_d_fw = (sqrt(max(qb ^ 2 - qa * qc, 0)) - qb) / qa
+  i_d_ref = ifelse(enable, min(max(i_d_fw, -i_max), 0), 0)
+  i_q_ref = min(max(i_q_lim, -sqrt(i_max ^ 2 - i_d_ref ^ 2)), sqrt(i_max ^ 2 - i_d_ref ^ 2))
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/FieldWeakeningReference.svg"},
+    "labels": [{"label": "$(instance)", "x": 500, "y": 1100, "rot": 0}]
+  },
+  "_links": {
+    "i_q_in": {"Dyad": {"placement": {"icon": {"iconName": "input", "x1": -100, "y1": 200, "x2": 0, "y2": 300}}}},
+    "w": {"Dyad": {"placement": {"icon": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550}}}},
+    "v_dc": {"Dyad": {"placement": {"icon": {"iconName": "input", "x1": -100, "y1": 700, "x2": 0, "y2": 800}}}},
+    "i_d_ref": {"Dyad": {"placement": {"icon": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383}}}},
+    "i_q_ref": {"Dyad": {"placement": {"icon": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716}}}}
+  }
+}
+end
+
+"""
+Current references with the least copper loss for a requested torque.
+
+Below the voltage limit this is the maximum-torque-per-ampere point. Above it, the d-axis
+current is lowered just enough to stay within the voltage limit (field weakening). A torque that can't
+be reached is reduced to the largest one possible within:
+
+- peak phase current `i_max`
+- peak phase voltage `k_v*m_max*v_dc/sqrt(3)`
+- shaft power `P_max`, in motoring and braking
+
+`tau_max` is the largest torque available in the requested direction. With
+`field_weakening = false` the voltage limit is ignored here, and the current controller runs
+out of voltage instead. The solution is computed at every step by
+`pmsm_reference` in `dyad/current_reference.jl`. It needs `Lq >= Ld`.
+"""
+component CurrentReference
+  "Requested electromagnetic torque"
+  tau_ref = RealInput() {^tau_ref}
+  "Rotor speed (mechanical)"
+  w = RealInput() {^w}
+  "DC voltage"
+  v_dc = RealInput() {^v_dc}
+  "Direct-axis current reference"
+  i_d_ref = RealOutput() {^i_d_ref}
+  "Quadrature-axis current reference"
+  i_q_ref = RealOutput() {^i_q_ref}
+  "Largest available torque in the requested direction"
+  tau_max = RealOutput() {^tau_max}
+  "Turns field weakening on"
+  parameter field_weakening::Boolean = true
+  "Peak phase current limit"
+  parameter i_max::Current = 40
+  "Shaft power limit"
+  parameter P_max::Power = 1e9
+  "Part of the available voltage used for planning"
+  parameter k_v::Real = 0.98
+  "Usable part of the linear modulation range"
+  parameter m_max::Real = 0.95
+  "Number of pole pairs"
+  parameter p::Real = 4
+  "Phase resistance"
+  parameter Rs::Resistance = 0.2
+  "Direct-axis inductance"
+  parameter Ld::Inductance = 0.5e-3
+  "Quadrature-axis inductance"
+  parameter Lq::Inductance = 0.5e-3
+  "Magnet flux linkage, peak"
+  parameter psi_m::MagneticFlux = 0.052
+  "Limits and motor data in the order that `pmsm_reference` expects"
+  final parameter motor::Real[7] = [i_max, P_max, p, Rs, Ld, Lq, psi_m]
+  "Planned peak phase voltage"
+  variable v_plan::Voltage
+relations
+  v_plan = ifelse(field_weakening, k_v * m_max * v_dc / sqrt(3), 1e6)
+  i_d_ref = pmsm_reference_id(tau_ref, w, v_plan, motor)
+  i_q_ref = pmsm_reference_iq(tau_ref, w, v_plan, motor)
+  tau_max = pmsm_torque_limit(tau_ref, w, v_plan, motor)
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/CurrentReference.svg"},
+    "labels": [{"label": "$(instance)", "x": 500, "y": 1100, "rot": 0}]
+  },
+  "_links": {
+    "tau_ref": {"Dyad": {"placement": {"icon": {"iconName": "input", "x1": -100, "y1": 200, "x2": 0, "y2": 300}}}},
+    "w": {"Dyad": {"placement": {"icon": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550}}}},
+    "v_dc": {"Dyad": {"placement": {"icon": {"iconName": "input", "x1": -100, "y1": 700, "x2": 0, "y2": 800}}}},
+    "i_d_ref": {"Dyad": {"placement": {"icon": {"iconName": "output", "x1": 1000, "y1": 200, "x2": 1100, "y2": 300}}}},
+    "i_q_ref": {"Dyad": {"placement": {"icon": {"iconName": "output", "x1": 1000, "y1": 450, "x2": 1100, "y2": 550}}}},
+    "tau_max": {"Dyad": {"placement": {"icon": {"iconName": "output", "x1": 1000, "y1": 700, "x2": 1100, "y2": 800}}}}
+  }
+}
+end

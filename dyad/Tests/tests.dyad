@@ -1,0 +1,256 @@
+"""
+Motor held at 100 rad/s with a d/q voltage applied from zero current. The motor data are the
+published 2.2 kW interior-magnet motor of the open-source simulator motulator, and
+`test/reference/pmsm_voltage_step.csv` holds that simulator's result.
+"""
+test component PMSMVoltageStep
+  v_d = BlockComponents.Sources.Constant(k = -150.0)
+  v_q = BlockComponents.Sources.Constant(k = 250.0)
+  source = ElectricDriveComponents.DQVoltageSource()
+  motor = ElectricDriveComponents.PMSM(p = 3, Rs = 3.6, Ld = 0.036, Lq = 0.051, psi_m = 0.545, J = 0.015)
+  w_ref = BlockComponents.Sources.Constant(k = 100.0)
+  drive = RotationalComponents.Sources.VelocitySource(ref_type = RotationalComponents.Sources.ReferenceType.Exact())
+  fixed = RotationalComponents.Components.Fixed()
+relations
+  initial motor.i_d = 0
+  initial motor.i_q = 0
+  initial drive.spline.phi = 0
+  connect(v_d.y, source.v_d)
+  connect(v_q.y, source.v_q)
+  connect(source.port, motor.port)
+  connect(w_ref.y, drive.w_ref)
+  connect(drive.spline, motor.shaft)
+  connect(drive.support, motor.housing, fixed.spline)
+metadata {
+  "Dyad": {"tests": {"case1": {"stop": 0.1, "abstol": 1e-9, "reltol": 1e-9, "atol": {"motor.i_d": 1e-3, "motor.i_q": 1e-3}, "expect": {"final": {"motor.i_d": 4.399335, "motor.i_q": 10.837625}, "signals": ["motor.i_d", "motor.i_q"]}}}}
+}
+end
+
+analysis PMSMVoltageStepTransient
+  extends TransientAnalysis(stop = 0.1, abstol = 1e-10, reltol = 1e-10)
+  model = PMSMVoltageStep()
+end
+
+"Three-phase signals from a rotating d/q vector and back again."
+test component TransformRoundTrip
+  d = BlockComponents.Sources.Constant(k = -3.0)
+  q = BlockComponents.Sources.Constant(k = 7.0)
+  theta = BlockComponents.Sources.Ramp(height = 100.0, duration = 1.0, offset = 0.4)
+  inverse_park = ElectricDriveComponents.InversePark()
+  inverse_clarke = ElectricDriveComponents.InverseClarke()
+  clarke = ElectricDriveComponents.Clarke()
+  park = ElectricDriveComponents.Park()
+relations
+  connect(d.y, inverse_park.d)
+  connect(q.y, inverse_park.q)
+  connect(theta.y, inverse_park.theta, park.theta)
+  connect(inverse_park.alpha, inverse_clarke.alpha)
+  connect(inverse_park.beta, inverse_clarke.beta)
+  connect(inverse_clarke.a, clarke.a)
+  connect(inverse_clarke.b, clarke.b)
+  connect(inverse_clarke.c, clarke.c)
+  connect(clarke.alpha, park.alpha)
+  connect(clarke.beta, park.beta)
+metadata {
+  "Dyad": {"tests": {"case1": {"stop": 1.0, "expect": {"final": {"park.d": -3.0, "park.q": 7.0}, "signals": ["inverse_clarke.a"]}}}}
+}
+end
+
+analysis TransformRoundTripTransient
+  extends TransientAnalysis(stop = 1.0, saveat = 0.001)
+  model = TransformRoundTrip()
+end
+
+"Gear between a torque source and a damper. The torque reverses while the shaft still turns."
+test component GearBothDirections
+  torque = BlockComponents.Sources.Step(offset = 2.0, height = -4.0, start_time = 5.0)
+  source = RotationalComponents.Sources.TorqueSource()
+  rotor = RotationalComponents.Components.Inertia(J = 0.01)
+  gear = ElectricDriveComponents.LossyGear(ratio = 8.0, efficiency = 0.9)
+  load = RotationalComponents.Components.Damper(d = 1.0)
+  fixed = RotationalComponents.Components.Fixed()
+  "Energy put in at the fast side"
+  variable E_in::Energy
+  "Energy received at the slow side"
+  variable E_out::Energy
+  "Energy lost in the gear"
+  variable E_loss::Energy
+relations
+  initial rotor.w = 0
+  initial rotor.phi = 0
+  initial E_in = 0
+  initial E_out = 0
+  initial E_loss = 0
+  der(E_in) = gear.P_a
+  der(E_out) = -gear.spline_b.tau * gear.w_a / gear.ratio
+  der(E_loss) = gear.P_loss
+  connect(torque.y, source.tau)
+  connect(source.spline, rotor.spline_a)
+  connect(rotor.spline_b, gear.spline_a)
+  connect(gear.spline_b, load.spline_a)
+  connect(source.support, gear.support, load.spline_b, fixed.spline)
+metadata {
+  "Dyad": {"tests": {"case1": {"stop": 5.0, "abstol": 1e-9, "reltol": 1e-9, "atol": {"rotor.w": 1e-3}, "expect": {"final": {"rotor.w": 115.1804}, "signals": ["rotor.w"]}}}}
+}
+end
+
+analysis GearBothDirectionsTransient
+  extends TransientAnalysis(stop = 10.0, abstol = 1e-9, reltol = 1e-9, tstops = [5.0])
+  model = GearBothDirections()
+end
+
+"Torque steps through the screw drive with a load force applied at 1 s."
+test component ScrewDrive
+  torque_cmd = BlockComponents.Sources.Constant(k = 0.005)
+  drive = RotationalComponents.Sources.TorqueSource()
+  fixed = RotationalComponents.Components.Fixed()
+  load_cmd = BlockComponents.Sources.Step(height = 15.70796, start_time = 1.0)
+  drivetrain = ElectricDriveComponents.LeadScrewDriveTrain(gear_ratio = 5.0, lead = 0.005, J_screw = 1e-6, m_carriage = 10.0, d_guide = 100.0)
+relations
+  initial drivetrain.carriage_mass.s = 0.0
+  initial drivetrain.carriage_mass.v = 0.0
+  connect(torque_cmd.y, drive.tau)
+  connect(drive.spline, drivetrain.shaft)
+  connect(drive.support, fixed.spline)
+  connect(load_cmd.y, drivetrain.f_load)
+metadata {
+  "Dyad": {"tests": {"case1": {"stop": 2.0, "atol": {"drivetrain.carriage_mass.v": 1e-4}, "expect": {"final": {"drivetrain.carriage_mass.v": 0.157080}, "signals": ["drivetrain.carriage_mass.v"]}}}}
+}
+end
+
+"""
+The complete drive accelerating an inertia at full torque from rest, past the speed where
+the voltage runs out. Integrates every power so that the energy balance can be checked.
+"""
+test component DriveRunUp
+  battery_voltage = BlockComponents.Sources.Constant(k = V_dc)
+  battery = ElectricalComponents.Analog.Sources.VoltageSource()
+  ground = ElectricalComponents.Analog.Basic.Ground()
+  tau_ref = BlockComponents.Sources.Constant(k = 300.0)
+  drive = ElectricDriveComponents.PMSMDrive(digital = digital, inverter_loss = inverter_loss, iron_loss = ElectricDriveComponents.IronLossModel.SpeedDependent(), field_weakening = field_weakening, i_max = 355, P_max = P_max, w_bw = 2 * pi * 300, p = 4, Rs = 0.012, Ld = 0.3e-3, Lq = 0.7e-3, psi_m = 0.08, J = 0.05)
+  load = RotationalComponents.Components.Inertia(J = J_load)
+  fixed = RotationalComponents.Components.Fixed()
+  structural parameter digital::Boolean = false
+  structural parameter inverter_loss::ElectricDriveComponents.InverterLossModel = ElectricDriveComponents.InverterLossModel.IGBT()
+  parameter field_weakening::Boolean = true
+  parameter V_dc::Voltage = 375
+  parameter P_max::Power = 80e3
+  parameter J_load::MomentOfInertia = 0.2
+  "Energy from the battery"
+  variable E_dc::Energy
+  "Copper, iron and inverter loss energy"
+  variable E_loss::Energy
+  "Kinetic energy of the rotor and the load"
+  variable E_kin::Energy
+  "Change of the energy stored in the windings since the start"
+  variable E_mag::Energy
+relations
+  initial drive.motor.w = 0
+  initial load.phi = 0
+  initial E_dc = 0
+  initial E_loss = 0
+  der(E_dc) = drive.inverter.v_dc * drive.inverter.i_dc
+  der(E_loss) = drive.motor.P_cu + drive.motor.P_fe + drive.inverter.P_loss
+  E_kin = 0.5 * (drive.motor.J + load.J) * load.w ^ 2
+  E_mag = 0.75 * (drive.motor.Ld * drive.motor.i_d ^ 2 + drive.motor.Lq * drive.motor.i_q ^ 2)
+  connect(battery_voltage.y, battery.V)
+  connect(battery.p, drive.dc_p)
+  connect(battery.n, drive.dc_n, ground.g)
+  connect(tau_ref.y, drive.tau_ref)
+  connect(drive.shaft, load.spline_a)
+  connect(drive.housing, fixed.spline)
+metadata {
+  "Dyad": {"tests": {"case1": {"stop": 0.6, "abstol": 1e-7, "reltol": 1e-7, "atol": {"load.w": 0.5}, "expect": {"signals": ["load.w"]}}}}
+}
+end
+
+"The same run-up with the sampled current controller and SiC losses."
+test component DriveRunUpDigital
+  extends DriveRunUp(digital = true, inverter_loss = ElectricDriveComponents.InverterLossModel.SiC())
+end
+
+analysis DriveRunUpTransient
+  extends TransientAnalysis(stop = 0.6, abstol = 1e-7, reltol = 1e-7)
+  parameter V_dc::Voltage = 375
+  parameter field_weakening::Boolean = true
+  parameter P_max::Power = 80e3
+  model = DriveRunUp(V_dc = V_dc, field_weakening = field_weakening, P_max = P_max)
+end
+
+analysis DriveRunUpDigitalTransient
+  extends TransientAnalysis(stop = 0.1, abstol = 1e-6, reltol = 1e-6)
+  model = DriveRunUpDigital()
+end
+
+"""
+Small-motor field weakening at constant speed: `FieldWeakeningReference` drives the
+continuous current controller while the DC voltage drops from 270 V to 200 V at 20 ms.
+"""
+test component SurfaceMotorSag
+  v_supply = BlockComponents.Sources.Step(offset = 270.0, height = -70.0, start_time = 0.02)
+  supply = ElectricalComponents.Analog.Sources.VoltageSource()
+  ground = ElectricalComponents.Analog.Basic.Ground()
+  i_q_cmd = BlockComponents.Sources.Constant(k = 11.3)
+  reference = ElectricDriveComponents.FieldWeakeningReference(enable = enable)
+  control = ElectricDriveComponents.DQCurrentController() if !digital
+  digital_control = ElectricDriveComponents.DigitalDQCurrentController() if digital
+  inverter = ElectricDriveComponents.AveragedInverter()
+  sensor = ElectricDriveComponents.DQCurrentSensor()
+  motor = ElectricDriveComponents.PMSM()
+  w_ref = BlockComponents.Sources.Constant(k = 628.3185)
+  drive = RotationalComponents.Sources.VelocitySource(ref_type = RotationalComponents.Sources.ReferenceType.Exact())
+  fixed = RotationalComponents.Components.Fixed()
+  structural parameter digital::Boolean = false
+  parameter enable::Boolean = true
+relations
+  initial motor.i_d = 0
+  initial motor.i_q = 0
+  initial drive.spline.phi = 0
+  connect(v_supply.y, supply.V, reference.v_dc)
+  connect(supply.p, inverter.dc_p)
+  connect(supply.n, inverter.dc_n, ground.g)
+  connect(inverter.port, sensor.a)
+  connect(sensor.b, motor.port)
+  connect(i_q_cmd.y, reference.i_q_in)
+  connect(w_ref.y, drive.w_ref, reference.w)
+  connect(drive.spline, motor.shaft)
+  connect(drive.support, motor.housing, fixed.spline)
+  if digital
+    connect(reference.i_d_ref, digital_control.i_d_ref)
+    connect(reference.i_q_ref, digital_control.i_q_ref)
+    connect(sensor.i_d, digital_control.i_d)
+    connect(sensor.i_q, digital_control.i_q)
+    connect(w_ref.y, digital_control.w)
+    connect(v_supply.y, digital_control.v_dc)
+    connect(digital_control.v_d, inverter.v_d_ref)
+    connect(digital_control.v_q, inverter.v_q_ref)
+  else
+    connect(reference.i_d_ref, control.i_d_ref)
+    connect(reference.i_q_ref, control.i_q_ref)
+    connect(sensor.i_d, control.i_d)
+    connect(sensor.i_q, control.i_q)
+    connect(w_ref.y, control.w)
+    connect(v_supply.y, control.v_dc)
+    connect(control.v_d, inverter.v_d_ref)
+    connect(control.v_q, inverter.v_q_ref)
+  end
+metadata {
+  "Dyad": {"tests": {"case1": {"stop": 0.05, "abstol": 1e-7, "reltol": 1e-7, "atol": {"motor.i_q": 1e-2, "motor.i_d": 0.05}, "expect": {"final": {"motor.i_q": 11.3}, "signals": ["motor.i_d"]}}}}
+}
+end
+
+"The same case with the sampled current controller."
+test component SurfaceMotorSagDigital
+  extends SurfaceMotorSag(digital = true)
+end
+
+analysis SurfaceMotorSagTransient
+  extends TransientAnalysis(stop = 0.05, abstol = 1e-8, reltol = 1e-8, tstops = [0.02])
+  parameter enable::Boolean = true
+  model = SurfaceMotorSag(enable = enable)
+end
+
+analysis SurfaceMotorSagDigitalTransient
+  extends TransientAnalysis(stop = 0.05, abstol = 1e-7, reltol = 1e-7, tstops = [0.02])
+  model = SurfaceMotorSagDigital()
+end

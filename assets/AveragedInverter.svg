@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <rect x="8" y="8" width="984" height="984" rx="40" fill="#ffffff" stroke="#0f766e" stroke-width="12"/>
+  <path d="M0 200H760M0 800H760" stroke="#111827" stroke-width="12" fill="none"/>
+  <g fill="#ccfbf1" stroke="#0f766e" stroke-width="12"><path d="M260 180V820M215 280H305V400H215ZM215 600H305V720H215Z"/><path d="M460 180V820M415 280H505V400H415ZM415 600H505V720H415Z"/><path d="M660 180V820M615 280H705V400H615ZM615 600H705V720H615Z"/></g>
+  <path d="M260 460H1000M460 500H1000M660 540H1000" stroke="#b45309" stroke-width="10"/>
+  <text x="840" y="300" font-family="Arial, Helvetica, sans-serif" font-size="70" text-anchor="middle" fill="#134e4a">avg</text>
+</svg>

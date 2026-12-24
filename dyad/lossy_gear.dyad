@@ -1,0 +1,50 @@
+"""
+Fixed-ratio gear with a constant efficiency in both power directions.
+
+`ratio` is the speed of `spline_a` over the speed of `spline_b`. The side that receives the
+power gets `efficiency` times what the other side puts in. The loss changes direction smoothly
+over a band of about `P_reg` around zero power, so the model stays differentiable.
+
+Not included: no-load drag, backlash, compliance and gear inertia.
+"""
+component LossyGear
+  "Fast side when `ratio > 1`"
+  spline_a = Spline() {^spline_a}
+  "Slow side when `ratio > 1`"
+  spline_b = Spline() {^spline_b}
+  "Housing"
+  support = Spline() {^support}
+  "Speed of `spline_a` over speed of `spline_b`"
+  parameter ratio::Real = 8.0
+  "Output power over input power"
+  parameter efficiency::Efficiency = 0.97
+  "Power over which the loss changes direction"
+  parameter P_reg::Power = 1.0
+  "Angle of `spline_a` relative to the housing"
+  variable phi_a::Angle
+  "Speed of `spline_a` relative to the housing"
+  variable w_a::AngularVelocity
+  "Power entering at `spline_a`"
+  variable P_a::Power
+  "Power lost as heat"
+  variable P_loss::Power
+relations
+  phi_a = spline_a.phi - support.phi
+  phi_a = ratio * (spline_b.phi - support.phi)
+  w_a = der(phi_a)
+  P_a = spline_a.tau * w_a
+  spline_b.tau = -ratio * spline_a.tau * efficiency ^ tanh(P_a / P_reg)
+  spline_a.tau + spline_b.tau + support.tau = 0
+  P_loss = P_a + spline_b.tau * w_a / ratio
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/LossyGear.svg"},
+    "labels": [{"label": "$(instance)", "x": 500, "y": 1100, "rot": 0}]
+  },
+  "_links": {
+    "spline_a": {"Dyad": {"placement": {"icon": {"iconName": "spline_a", "x1": -50, "y1": 450, "x2": 50, "y2": 550}}}},
+    "spline_b": {"Dyad": {"placement": {"icon": {"iconName": "spline_b", "x1": 950, "y1": 450, "x2": 1050, "y2": 550}}}},
+    "support": {"Dyad": {"placement": {"icon": {"iconName": "default", "x1": 450, "y1": 950, "x2": 550, "y2": 1050}}}}
+  }
+}
+end

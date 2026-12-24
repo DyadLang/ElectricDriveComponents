@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <rect x="8" y="8" width="984" height="984" rx="40" fill="#ffffff" stroke="#0f766e" stroke-width="12"/>
+  <path d="M0 500H200M800 500H1000M300 210V0M700 210V0" stroke="#0f766e" stroke-width="14"/>
+  <circle cx="500" cy="500" r="300" fill="#ccfbf1" stroke="#0f766e" stroke-width="12"/>
+  <text x="500" y="580" font-family="Arial, Helvetica, sans-serif" font-size="220" text-anchor="middle" fill="#134e4a">A</text>
+</svg>
