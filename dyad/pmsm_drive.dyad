@@ -32,7 +32,7 @@ component CurrentControlledPMSM
   delay_q = BlockComponents.Nonlinear.PadeDelay(n = 2, delayTime = 1.5 * Ts) if !digital and with_delay {^delay_q}
   inverter = AveragedInverter(loss = inverter_loss, m_max = m_max) {^inverter}
   current_sensor = DQCurrentSensor() {^current_sensor}
-  motor = PMSM(iron_loss = iron_loss, J = J, p = p, Rs = Rs, Ld = Ld, Lq = Lq, psi_m = psi_m) {^motor}
+  motor = PMSM(i_d = initial 0, i_q = initial i_q0, iron_loss = iron_loss, J = J, p = p, Rs = Rs, Ld = Ld, Lq = Lq, psi_m = psi_m) {^motor}
   speed_sensor = RotationalComponents.Sensors.VelocitySensor() {^speed_sensor}
   voltage_sensor = ElectricalComponents.Analog.Sensors.VoltageSensor() {^voltage_sensor}
   "Uses the sampled current controller"
@@ -63,9 +63,9 @@ component CurrentControlledPMSM
   parameter psi_m::MagneticFlux = 0.052
   "Rotor inertia"
   parameter J::MomentOfInertia = 2e-4
+  "Initial quadrature-axis current"
+  parameter i_q0::Current = 0
 relations
-  initial motor.i_d = 0
-  initial motor.i_q = 0
   connect(dc_p, inverter.dc_p, voltage_sensor.p) {^c3}
   connect(dc_n, inverter.dc_n, voltage_sensor.n) {^c4}
   connect(inverter.port, current_sensor.a) {^c5}

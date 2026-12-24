@@ -52,9 +52,9 @@ component DQCurrentController
   "Usable part of the linear modulation range"
   parameter m_max::Real = 0.95
   "Direct-axis integrator"
-  variable x_d::Voltage
+  variable x_d::Voltage = initial 0
   "Quadrature-axis integrator"
-  variable x_q::Voltage
+  variable x_q::Voltage = initial 0
   "Direct-axis voltage before the limit"
   variable u_d::Voltage
   "Quadrature-axis voltage before the limit"
@@ -64,8 +64,6 @@ component DQCurrentController
   "Voltage left for the q axis"
   variable v_q_max::Voltage
 relations
-  initial x_d = 0
-  initial x_q = 0
   v_max = m_max * v_dc / sqrt(3)
   u_d = w_bw * Ld * (i_d_ref - i_d) + x_d - (w_dist * Ld - Rs) * i_d - p * w * Lq * i_q
   u_q = w_bw * Lq * (i_q_ref - i_q) + x_q - (w_dist * Lq - Rs) * i_q + p * w * (Ld * i_d + psi_m)

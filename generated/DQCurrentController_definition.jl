@@ -152,10 +152,12 @@ Use `DiscreteDQCurrentController` for the sampled version of the same controller
 
   ### Variables (assignments)
   __ovr_x_d = pop!(__overrides, "x_d", nothing); isnothing(__ovr_x_d) || push!(__eqs, x_d ~ __ovr_x_d)
-  __ovr_x_d__initial = pop!(__overrides, "x_d.initial", nothing); isnothing(__ovr_x_d__initial) || (__initial_conditions[x_d] = __ovr_x_d__initial)
+  __ovr_x_d__initial = pop!(__overrides, "x_d.initial", nothing); __ic_x_d = @something(__ovr_x_d__initial, 0)
+  ismissing(__ic_x_d) || (__initial_conditions[x_d] = __ic_x_d)
   __ovr_x_d__guess = pop!(__overrides, "x_d.guess", nothing)
   __ovr_x_q = pop!(__overrides, "x_q", nothing); isnothing(__ovr_x_q) || push!(__eqs, x_q ~ __ovr_x_q)
-  __ovr_x_q__initial = pop!(__overrides, "x_q.initial", nothing); isnothing(__ovr_x_q__initial) || (__initial_conditions[x_q] = __ovr_x_q__initial)
+  __ovr_x_q__initial = pop!(__overrides, "x_q.initial", nothing); __ic_x_q = @something(__ovr_x_q__initial, 0)
+  ismissing(__ic_x_q) || (__initial_conditions[x_q] = __ic_x_q)
   __ovr_x_q__guess = pop!(__overrides, "x_q.guess", nothing)
   __ovr_u_d = pop!(__overrides, "u_d", nothing); isnothing(__ovr_u_d) || push!(__eqs, u_d ~ __ovr_u_d)
   __ovr_u_d__initial = pop!(__overrides, "u_d.initial", nothing); isnothing(__ovr_u_d__initial) || (__initial_conditions[u_d] = __ovr_u_d__initial)
@@ -187,8 +189,6 @@ Use `DiscreteDQCurrentController` for the sampled version of the same controller
   isnothing(__ovr_v_q_max__guess) || (__guesses[v_q_max] = __ovr_v_q_max__guess)
 
   ### Initialization Equations
-  push!(__initialization_eqs, x_d ~ 0)
-  push!(__initialization_eqs, x_q ~ 0)
 
   ### Assertions
   __assertions = []
