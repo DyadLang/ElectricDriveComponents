@@ -24,4 +24,5 @@ include("ScrewDrive_test.jl")
 include("SurfaceMotorSagDigital_test.jl")
 include("SurfaceMotorSag_test.jl")
 include("TransformRoundTrip_test.jl")
+include("WeakeningSweep_test.jl")
 end

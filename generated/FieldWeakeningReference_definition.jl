@@ -5,17 +5,20 @@
 
 
 @doc Markdown.doc"""
-   FieldWeakeningReference(; name, enable, i_max, k_v, m_max, p, Rs, Ld, Lq, psi_m, __overrides)
+   FieldWeakeningReference(; name, enable, i_max, k_v, m_max, p, Rs, Ls, psi_m, __overrides)
 
 Field weakening for a motor that normally runs with `i_d = 0`.
 
 Finds the smallest negative d-axis current that lets the motor carry `i_q_in` at the present
-speed and DC voltage, from the steady-state voltage equations. Set `enable = false` to hold
-`i_d_ref = 0`. The amplitude stays within `i_max`, and the d axis has priority.
+speed and DC voltage, from the steady-state voltage equations. If that needs more than `i_max`,
+the reference moves to the point where the current limit meets the voltage limit, which gives
+the most torque there is. Set `enable = false` to hold `i_d_ref = 0`.
+
+It is meant for surface-magnet motors, with the same inductance on both axes. Use
+`CurrentReference` for interior-magnet motors.
 
 `k_v` is the part of the available voltage that the reference may plan to use. The rest is
-left for the current controller to act with. If no d-axis current satisfies the limit, the
-output is the one that needs the least voltage.
+left for the current controller to act with.
 
 It works in continuous time and on a clock, so it can be part of a sampled controller.
 
@@ -29,8 +32,7 @@ It works in continuous time and on a clock, so it can be part of a sampled contr
 | `m_max`         | Usable part of the linear modulation range                         | --  |   0.95 |
 | `p`         | Number of pole pairs                         | --  |   4 |
 | `Rs`         | Phase resistance                         | Ω  |   0.2 |
-| `Ld`         | Direct-axis inductance                         | H  |   0.5e-3 |
-| `Lq`         | Quadrature-axis inductance                         | H  |   0.5e-3 |
+| `Ls`         | Phase inductance                         | H  |   0.5e-3 |
 | `psi_m`         | Magnet flux linkage, peak                         | Wb  |   0.052 |
 
 ## Connectors
@@ -51,9 +53,15 @@ It works in continuous time and on a clock, so it can be part of a sampled contr
 | `qa`         | Quadratic coefficient of the squared voltage in i_d                         | --  |
 | `qb`         | Half the linear coefficient of the squared voltage in i_d                         | --  |
 | `qc`         | Squared voltage at i_d = 0 minus the squared limit                         | --  |
-| `i_d_fw`         | Direct-axis current that puts the voltage on the limit                         | A  |
+| `disc`         | Discriminant, negative if no d-axis current is enough                         | --  |
+| `i_d_fw`         | Direct-axis current that carries the request at the voltage limit                         | A  |
+| `ca`         | Coefficient of i_d in the voltage limit on the current circle                         | --  |
+| `cb`         | Coefficient of i_q in the voltage limit on the current circle                         | --  |
+| `c_max`         | Largest value of the left side on the current circle                         | --  |
+| `cc`         | Right side of the voltage limit on the current circle                         | --  |
+| `i_d_circle`         | Direct-axis current where both limits meet                         | A  |
 """
-@component function FieldWeakeningReference(; name = nothing, var"enable"=true, var"i_max"=Float64(40), var"k_v"=0.98, var"m_max"=0.95, var"p"=Float64(4), var"Rs"=0.2, var"Ld"=0.0005, var"Lq"=0.0005, var"psi_m"=0.052, __overrides = Dict{String, Any}())
+@component function FieldWeakeningReference(; name = nothing, var"enable"=true, var"i_max"=Float64(40), var"k_v"=0.98, var"m_max"=0.95, var"p"=Float64(4), var"Rs"=0.2, var"Ls"=0.0005, var"psi_m"=0.052, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -78,8 +86,7 @@ It works in continuous time and on a clock, so it can be part of a sampled contr
   haskey(__overrides, "m_max") && (m_max = pop!(__overrides, "m_max"))
   haskey(__overrides, "p") && (p = pop!(__overrides, "p"))
   haskey(__overrides, "Rs") && (Rs = pop!(__overrides, "Rs"))
-  haskey(__overrides, "Ld") && (Ld = pop!(__overrides, "Ld"))
-  haskey(__overrides, "Lq") && (Lq = pop!(__overrides, "Lq"))
+  haskey(__overrides, "Ls") && (Ls = pop!(__overrides, "Ls"))
   haskey(__overrides, "psi_m") && (psi_m = pop!(__overrides, "psi_m"))
 
   ### Structural Parameters (functions)
@@ -113,12 +120,9 @@ It works in continuous time and on a clock, so it can be part of a sampled contr
   __local__Rs = Rs
   append!(__params, @parameters (Rs::Real), [description = "Phase resistance"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, Rs, __local__Rs)
-  __local__Ld = Ld
-  append!(__params, @parameters (Ld::Real), [description = "Direct-axis inductance"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, Ld, __local__Ld)
-  __local__Lq = Lq
-  append!(__params, @parameters (Lq::Real), [description = "Quadrature-axis inductance"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, Lq, __local__Lq)
+  __local__Ls = Ls
+  append!(__params, @parameters (Ls::Real), [description = "Phase inductance"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, Ls, __local__Ls)
   __local__psi_m = psi_m
   append!(__params, @parameters (psi_m::Real), [description = "Magnet flux linkage, peak"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, psi_m, __local__psi_m)
@@ -139,7 +143,13 @@ It works in continuous time and on a clock, so it can be part of a sampled contr
   append!(__vars, @variables (qa(t)::Real), [description = "Quadratic coefficient of the squared voltage in i_d"])
   append!(__vars, @variables (qb(t)::Real), [description = "Half the linear coefficient of the squared voltage in i_d"])
   append!(__vars, @variables (qc(t)::Real), [description = "Squared voltage at i_d = 0 minus the squared limit"])
-  append!(__vars, @variables (i_d_fw(t)::Real), [description = "Direct-axis current that puts the voltage on the limit"])
+  append!(__vars, @variables (disc(t)::Real), [description = "Discriminant, negative if no d-axis current is enough"])
+  append!(__vars, @variables (i_d_fw(t)::Real), [description = "Direct-axis current that carries the request at the voltage limit"])
+  append!(__vars, @variables (ca(t)::Real), [description = "Coefficient of i_d in the voltage limit on the current circle"])
+  append!(__vars, @variables (cb(t)::Real), [description = "Coefficient of i_q in the voltage limit on the current circle"])
+  append!(__vars, @variables (c_max(t)::Real), [description = "Largest value of the left side on the current circle"])
+  append!(__vars, @variables (cc(t)::Real), [description = "Right side of the voltage limit on the current circle"])
+  append!(__vars, @variables (i_d_circle(t)::Real), [description = "Direct-axis current where both limits meet"])
 
   ### Variables (assignments)
   __ovr_i_q_lim = pop!(__overrides, "i_q_lim", nothing); isnothing(__ovr_i_q_lim) || push!(__eqs, i_q_lim ~ __ovr_i_q_lim)
@@ -160,9 +170,27 @@ It works in continuous time and on a clock, so it can be part of a sampled contr
   __ovr_qc = pop!(__overrides, "qc", nothing); isnothing(__ovr_qc) || push!(__eqs, qc ~ __ovr_qc)
   __ovr_qc__initial = pop!(__overrides, "qc.initial", nothing); isnothing(__ovr_qc__initial) || (__initial_conditions[qc] = __ovr_qc__initial)
   __ovr_qc__guess = pop!(__overrides, "qc.guess", nothing)
+  __ovr_disc = pop!(__overrides, "disc", nothing); isnothing(__ovr_disc) || push!(__eqs, disc ~ __ovr_disc)
+  __ovr_disc__initial = pop!(__overrides, "disc.initial", nothing); isnothing(__ovr_disc__initial) || (__initial_conditions[disc] = __ovr_disc__initial)
+  __ovr_disc__guess = pop!(__overrides, "disc.guess", nothing)
   __ovr_i_d_fw = pop!(__overrides, "i_d_fw", nothing); isnothing(__ovr_i_d_fw) || push!(__eqs, i_d_fw ~ __ovr_i_d_fw)
   __ovr_i_d_fw__initial = pop!(__overrides, "i_d_fw.initial", nothing); isnothing(__ovr_i_d_fw__initial) || (__initial_conditions[i_d_fw] = __ovr_i_d_fw__initial)
   __ovr_i_d_fw__guess = pop!(__overrides, "i_d_fw.guess", nothing)
+  __ovr_ca = pop!(__overrides, "ca", nothing); isnothing(__ovr_ca) || push!(__eqs, ca ~ __ovr_ca)
+  __ovr_ca__initial = pop!(__overrides, "ca.initial", nothing); isnothing(__ovr_ca__initial) || (__initial_conditions[ca] = __ovr_ca__initial)
+  __ovr_ca__guess = pop!(__overrides, "ca.guess", nothing)
+  __ovr_cb = pop!(__overrides, "cb", nothing); isnothing(__ovr_cb) || push!(__eqs, cb ~ __ovr_cb)
+  __ovr_cb__initial = pop!(__overrides, "cb.initial", nothing); isnothing(__ovr_cb__initial) || (__initial_conditions[cb] = __ovr_cb__initial)
+  __ovr_cb__guess = pop!(__overrides, "cb.guess", nothing)
+  __ovr_c_max = pop!(__overrides, "c_max", nothing); isnothing(__ovr_c_max) || push!(__eqs, c_max ~ __ovr_c_max)
+  __ovr_c_max__initial = pop!(__overrides, "c_max.initial", nothing); isnothing(__ovr_c_max__initial) || (__initial_conditions[c_max] = __ovr_c_max__initial)
+  __ovr_c_max__guess = pop!(__overrides, "c_max.guess", nothing)
+  __ovr_cc = pop!(__overrides, "cc", nothing); isnothing(__ovr_cc) || push!(__eqs, cc ~ __ovr_cc)
+  __ovr_cc__initial = pop!(__overrides, "cc.initial", nothing); isnothing(__ovr_cc__initial) || (__initial_conditions[cc] = __ovr_cc__initial)
+  __ovr_cc__guess = pop!(__overrides, "cc.guess", nothing)
+  __ovr_i_d_circle = pop!(__overrides, "i_d_circle", nothing); isnothing(__ovr_i_d_circle) || push!(__eqs, i_d_circle ~ __ovr_i_d_circle)
+  __ovr_i_d_circle__initial = pop!(__overrides, "i_d_circle.initial", nothing); isnothing(__ovr_i_d_circle__initial) || (__initial_conditions[i_d_circle] = __ovr_i_d_circle__initial)
+  __ovr_i_d_circle__guess = pop!(__overrides, "i_d_circle.guess", nothing)
 
   ### Constants
   __constants = Any[]
@@ -179,7 +207,13 @@ It works in continuous time and on a clock, so it can be part of a sampled contr
   isnothing(__ovr_qa__guess) || (__guesses[qa] = __ovr_qa__guess)
   isnothing(__ovr_qb__guess) || (__guesses[qb] = __ovr_qb__guess)
   isnothing(__ovr_qc__guess) || (__guesses[qc] = __ovr_qc__guess)
+  isnothing(__ovr_disc__guess) || (__guesses[disc] = __ovr_disc__guess)
   isnothing(__ovr_i_d_fw__guess) || (__guesses[i_d_fw] = __ovr_i_d_fw__guess)
+  isnothing(__ovr_ca__guess) || (__guesses[ca] = __ovr_ca__guess)
+  isnothing(__ovr_cb__guess) || (__guesses[cb] = __ovr_cb__guess)
+  isnothing(__ovr_c_max__guess) || (__guesses[c_max] = __ovr_c_max__guess)
+  isnothing(__ovr_cc__guess) || (__guesses[cc] = __ovr_cc__guess)
+  isnothing(__ovr_i_d_circle__guess) || (__guesses[i_d_circle] = __ovr_i_d_circle__guess)
 
   ### Initialization Equations
 
@@ -190,11 +224,17 @@ It works in continuous time and on a clock, so it can be part of a sampled contr
   push!(__eqs, w_e ~ p * w)
   push!(__eqs, v_plan ~ k_v * m_max * v_dc / sqrt(3))
   push!(__eqs, i_q_lim ~ min(max(i_q_in, -i_max), i_max))
-  push!(__eqs, qa ~ Rs ^ 2 + (w_e * Ld) ^ 2)
-  push!(__eqs, qb ~ w_e * Ld * w_e * psi_m + Rs * i_q_lim * w_e * (Ld - Lq))
-  push!(__eqs, qc ~ (w_e * Lq * i_q_lim) ^ 2 + (Rs * i_q_lim + w_e * psi_m) ^ 2 - v_plan ^ 2)
-  push!(__eqs, i_d_fw ~ (sqrt(max(qb ^ 2 - qa * qc, 0)) - qb) / qa)
-  push!(__eqs, i_d_ref ~ ifelse(enable, min(max(i_d_fw, -i_max), 0), 0))
+  push!(__eqs, qa ~ Rs ^ 2 + (w_e * Ls) ^ 2)
+  push!(__eqs, qb ~ w_e ^ 2 * Ls * psi_m)
+  push!(__eqs, qc ~ (w_e * Ls * i_q_lim) ^ 2 + (Rs * i_q_lim + w_e * psi_m) ^ 2 - v_plan ^ 2)
+  push!(__eqs, disc ~ qb ^ 2 - qa * qc)
+  push!(__eqs, i_d_fw ~ min((sqrt(max(disc, 0)) - qb) / qa, 0))
+  push!(__eqs, ca ~ w_e ^ 2 * Ls * psi_m)
+  push!(__eqs, cb ~ w_e * Rs * psi_m)
+  push!(__eqs, c_max ~ i_max * sqrt(ca ^ 2 + cb ^ 2 + 1e-12))
+  push!(__eqs, cc ~ min(max((v_plan ^ 2 - (Rs * i_max) ^ 2 - w_e ^ 2 * ((Ls * i_max) ^ 2 + psi_m ^ 2)) / 2, -c_max), c_max))
+  push!(__eqs, i_d_circle ~ min((ca * cc - ifelse(i_q_lim < 0, -1, 1) * cb * sqrt(c_max ^ 2 - cc ^ 2)) * (i_max / c_max) ^ 2, 0))
+  push!(__eqs, i_d_ref ~ ifelse(enable, ifelse(disc < 0, i_d_circle, ifelse(i_d_fw ^ 2 + i_q_lim ^ 2 > i_max ^ 2, i_d_circle, i_d_fw)), 0))
   push!(__eqs, i_q_ref ~ min(max(i_q_lim, -sqrt(i_max ^ 2 - i_d_ref ^ 2)), sqrt(i_max ^ 2 - i_d_ref ^ 2)))
 
   # Return completely constructed System

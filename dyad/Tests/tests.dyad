@@ -254,3 +254,29 @@ analysis SurfaceMotorSagDigitalTransient
   extends TransientAnalysis(stop = 0.05, abstol = 1e-7, reltol = 1e-7, tstops = [0.02])
   model = SurfaceMotorSagDigital()
 end
+
+"""
+`FieldWeakeningReference` on its own, for a q-axis request that sweeps from full braking to full
+drive in 1 s. At 170 V and 680 rad/s the current and voltage limits both matter.
+"""
+test component WeakeningSweep
+  request = BlockComponents.Sources.Ramp(offset = -35, height = 70, duration = 1)
+  speed = BlockComponents.Sources.Constant(k = w)
+  voltage = BlockComponents.Sources.Constant(k = v_dc)
+  reference = ElectricDriveComponents.FieldWeakeningReference(i_max = 35)
+  "Gives the solver a state"
+  timer = BlockComponents.Continuous.Integrator(x0 = 0)
+  parameter w::AngularVelocity = 680
+  parameter v_dc::Voltage = 170
+relations
+  connect(request.y, reference.i_q_in, timer.u)
+  connect(speed.y, reference.w)
+  connect(voltage.y, reference.v_dc)
+end
+
+analysis WeakeningSweepTransient
+  extends TransientAnalysis(stop = 1, abstol = 1e-6, reltol = 1e-6, saveat = 0.05)
+  parameter w::AngularVelocity = 680
+  parameter v_dc::Voltage = 170
+  model = WeakeningSweep(w = w, v_dc = v_dc)
+end

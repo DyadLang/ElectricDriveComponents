@@ -85,6 +85,24 @@ end
     end
 end
 
+@testset "Field weakening gives the most torque inside both limits" begin
+    for (w, v_dc) in ((680.0, 170.0), (628.3, 150.0), (400.0, 200.0), (850.0, 200.0))
+        r = T.WeakeningSweepTransient(w = w, v_dc = v_dc)
+        m = symbolic_container(r).reference
+        we, v_plan = 4w, 0.98 * 0.95 * v_dc / sqrt(3)
+        voltage(d, q) = hypot(0.2d - we * 0.5e-3 * q, 0.2q + we * (0.5e-3 * d + 0.052))
+        for t in 0.0:0.05:1.0
+            request, d, q = r.sol(t, idxs = [m.i_q_in, m.i_d_ref, m.i_q_ref])
+            grid = [(a, sign(request) * b) for a in -35:0.05:0, b in range(0, abs(request), 201)
+                    if hypot(a, b) <= 35 && voltage(a, sign(request) * b) <= v_plan * (1 + 5e-4)]
+            isempty(grid) && continue    # the voltage limit is out of reach
+            @test hypot(d, q) <= 35 + 1e-6
+            @test voltage(d, q) <= v_plan * (1 + 1e-6)
+            @test abs(q) >= maximum(abs(x[2]) for x in grid) - 0.3
+        end
+    end
+end
+
 @testset "First model from the README" begin
     r = EDC.Examples.FirstDriveTransient()
     m = symbolic_container(r)

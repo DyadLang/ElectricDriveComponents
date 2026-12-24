@@ -15,7 +15,7 @@ doesn't have to resolve the PWM.
 | `PMSM` | Permanent-magnet synchronous motor, surface or interior magnets, with optional iron loss |
 | `AveragedInverter` | Three-phase inverter with a voltage limit and an `IGBT`, `SiC` or lossless loss model |
 | `CurrentReference` | Torque request to d/q currents: least current per torque, then field weakening, within current, voltage and power limits |
-| `FieldWeakeningReference` | Field weakening for motors that normally run with `i_d = 0`. Plain algebra, so it suits code generation |
+| `FieldWeakeningReference` | Field weakening for surface-magnet motors, which normally run with `i_d = 0`. Plain algebra, so it suits code generation |
 | `DQCurrentController` | Continuous d/q current controller with decoupling, a circular voltage limit and anti-windup |
 | `DigitalDQCurrentController` | The same controller sampled every `Ts`, with a one-sample computing delay. `DiscreteDQCurrentController` is the clocked core |
 | `CurrentControlledPMSM` | Motor, inverter and current controller connected, with d/q current references as inputs |
