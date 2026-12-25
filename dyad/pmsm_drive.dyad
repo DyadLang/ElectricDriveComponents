@@ -26,8 +26,8 @@ component CurrentControlledPMSM
   w = RealOutput() {^w}
   "Measured DC voltage"
   v_dc = RealOutput() {^v_dc}
-  control = DQCurrentController(w_bw = w_bw, w_dist = w_dist, m_max = m_max, p = p, Rs = Rs, Ld = Ld, Lq = Lq, psi_m = psi_m) if !digital {^control}
-  digital_control = DigitalDQCurrentController(Ts = Ts, w_bw = w_bw, w_dist = w_dist, m_max = m_max, p = p, Rs = Rs, Ld = Ld, Lq = Lq, psi_m = psi_m) if digital {^digital_control}
+  control = DQCurrentController(w_bw = w_bw, w_dist = w_dist, m_max = m_max, p = p, Rs = Rs, Ld = Ld, Lq = Lq, psi_m = psi_m_control) if !digital {^control}
+  digital_control = DigitalDQCurrentController(Ts = Ts, w_bw = w_bw, w_dist = w_dist, m_max = m_max, p = p, Rs = Rs, Ld = Ld, Lq = Lq, psi_m = psi_m_control) if digital {^digital_control}
   delay_d = BlockComponents.Nonlinear.PadeDelay(n = 2, delayTime = 1.5 * Ts) if !digital and with_delay {^delay_d}
   delay_q = BlockComponents.Nonlinear.PadeDelay(n = 2, delayTime = 1.5 * Ts) if !digital and with_delay {^delay_q}
   inverter = AveragedInverter(loss = inverter_loss, m_max = m_max) {^inverter}
@@ -61,6 +61,8 @@ component CurrentControlledPMSM
   parameter Lq::Inductance = 0.5e-3
   "Magnet flux linkage, peak"
   parameter psi_m::MagneticFlux = 0.052
+  "Magnet flux linkage that the current controller assumes"
+  parameter psi_m_control::MagneticFlux = psi_m
   "Rotor inertia"
   parameter J::MomentOfInertia = 2e-4
   "Initial quadrature-axis current"

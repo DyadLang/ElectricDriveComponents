@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   CurrentControlledPMSM(; name, digital, Ts, with_delay, inverter_loss, iron_loss, m_max, w_bw, w_dist, p, Rs, Ld, Lq, psi_m, J, i_q0, inverter_loss__V_on, inverter_loss__R_on, inverter_loss__E_sw, inverter_loss__V_ref, inverter_loss__f_sw, iron_loss__P_h, iron_loss__P_e, iron_loss__w_ref, __overrides)
+   CurrentControlledPMSM(; name, digital, Ts, with_delay, inverter_loss, iron_loss, m_max, w_bw, w_dist, p, Rs, Ld, Lq, psi_m, psi_m_control, J, i_q0, inverter_loss__V_on, inverter_loss__R_on, inverter_loss__E_sw, inverter_loss__V_ref, inverter_loss__f_sw, iron_loss__P_h, iron_loss__P_e, iron_loss__w_ref, __overrides)
 
 Motor with its inverter and current loop: a d/q current controller, `AveragedInverter`,
 current sensor and `PMSM`. Use it when an outer controller sets the d/q currents. `PMSMDrive`
@@ -34,6 +34,7 @@ delay for loop margins.
 | `Ld`         | Direct-axis inductance                         | H  |   0.5e-3 |
 | `Lq`         | Quadrature-axis inductance                         | H  |   0.5e-3 |
 | `psi_m`         | Magnet flux linkage, peak                         | Wb  |   0.052 |
+| `psi_m_control`         | Magnet flux linkage that the current controller assumes                         | Wb  |   psi_m |
 | `J`         | Rotor inertia                         | kg.m2  |   2e-4 |
 | `i_q0`         | Initial quadrature-axis current                         | A  |   0 |
 
@@ -48,7 +49,7 @@ delay for loop margins.
  * `w` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `v_dc` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
-@component function CurrentControlledPMSM(; name = nothing, var"digital"=false, var"Ts"=0.00005, var"with_delay"=false, var"inverter_loss"=ElectricDriveComponents.InverterLossModel.Lossless(), var"iron_loss"=ElectricDriveComponents.IronLossModel.Lossless(), var"m_max"=0.95, var"w_bw"=2 * pi * 1000, var"p"=Float64(4), var"Rs"=0.2, var"Ld"=0.0005, var"Lq"=0.0005, var"psi_m"=0.052, var"J"=0.0002, var"i_q0"=Float64(0), var"w_dist"=nothing, var"inverter_loss__V_on"=nothing, var"inverter_loss__R_on"=nothing, var"inverter_loss__E_sw"=nothing, var"inverter_loss__V_ref"=nothing, var"inverter_loss__f_sw"=nothing, var"iron_loss__P_h"=nothing, var"iron_loss__P_e"=nothing, var"iron_loss__w_ref"=nothing, __overrides = Dict{String, Any}())
+@component function CurrentControlledPMSM(; name = nothing, var"digital"=false, var"Ts"=0.00005, var"with_delay"=false, var"inverter_loss"=ElectricDriveComponents.InverterLossModel.Lossless(), var"iron_loss"=ElectricDriveComponents.IronLossModel.Lossless(), var"m_max"=0.95, var"w_bw"=2 * pi * 1000, var"p"=Float64(4), var"Rs"=0.2, var"Ld"=0.0005, var"Lq"=0.0005, var"psi_m"=0.052, var"J"=0.0002, var"i_q0"=Float64(0), var"w_dist"=nothing, var"psi_m_control"=nothing, var"inverter_loss__V_on"=nothing, var"inverter_loss__R_on"=nothing, var"inverter_loss__E_sw"=nothing, var"inverter_loss__V_ref"=nothing, var"inverter_loss__f_sw"=nothing, var"iron_loss__P_h"=nothing, var"iron_loss__P_e"=nothing, var"iron_loss__w_ref"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -82,6 +83,7 @@ delay for loop margins.
   haskey(__overrides, "J") && (J = pop!(__overrides, "J"))
   haskey(__overrides, "i_q0") && (i_q0 = pop!(__overrides, "i_q0"))
   haskey(__overrides, "w_dist") && (w_dist = pop!(__overrides, "w_dist"))
+  haskey(__overrides, "psi_m_control") && (psi_m_control = pop!(__overrides, "psi_m_control"))
   haskey(__overrides, "inverter_loss.V_on") && (inverter_loss__V_on = pop!(__overrides, "inverter_loss.V_on"))
   haskey(__overrides, "inverter_loss.R_on") && (inverter_loss__R_on = pop!(__overrides, "inverter_loss.R_on"))
   haskey(__overrides, "inverter_loss.E_sw") && (inverter_loss__E_sw = pop!(__overrides, "inverter_loss.E_sw"))
@@ -93,6 +95,7 @@ delay for loop margins.
 
   ### Deferred keyword defaults (defaults referencing other keyword arguments)
   isnothing(w_dist) && (w_dist = 0.2 * w_bw)
+  isnothing(psi_m_control) && (psi_m_control = psi_m)
 
   ### Structural Parameters (functions)
 
@@ -139,6 +142,9 @@ delay for loop margins.
   __local__psi_m = psi_m
   append!(__params, @parameters (psi_m::Real), [description = "Magnet flux linkage, peak"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, psi_m, __local__psi_m)
+  __local__psi_m_control = psi_m_control
+  append!(__params, @parameters (psi_m_control::Real), [description = "Magnet flux linkage that the current controller assumes"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, psi_m_control, __local__psi_m_control)
   __local__J = J
   append!(__params, @parameters (J::Real), [description = "Rotor inertia"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, J, __local__J)
@@ -229,12 +235,12 @@ delay for loop margins.
   # Subcomponent control of type ElectricDriveComponents.DQCurrentController
   __sub_control_overrides = __pop_subcomponent_overrides!(__overrides, "control")
   if !digital
-    push!(__systems, @named control = ElectricDriveComponents.DQCurrentController(; w_bw=w_bw, w_dist=w_dist, m_max=m_max, p=p, Rs=Rs, Ld=Ld, Lq=Lq, psi_m=psi_m, __overrides = __sub_control_overrides))
+    push!(__systems, @named control = ElectricDriveComponents.DQCurrentController(; w_bw=w_bw, w_dist=w_dist, m_max=m_max, p=p, Rs=Rs, Ld=Ld, Lq=Lq, psi_m=psi_m_control, __overrides = __sub_control_overrides))
   end
   # Subcomponent digital_control of type ElectricDriveComponents.DigitalDQCurrentController
   __sub_digital_control_overrides = __pop_subcomponent_overrides!(__overrides, "digital_control")
   if digital
-    push!(__systems, @named digital_control = ElectricDriveComponents.DigitalDQCurrentController(; Ts=Ts, w_bw=w_bw, w_dist=w_dist, m_max=m_max, p=p, Rs=Rs, Ld=Ld, Lq=Lq, psi_m=psi_m, __overrides = __sub_digital_control_overrides))
+    push!(__systems, @named digital_control = ElectricDriveComponents.DigitalDQCurrentController(; Ts=Ts, w_bw=w_bw, w_dist=w_dist, m_max=m_max, p=p, Rs=Rs, Ld=Ld, Lq=Lq, psi_m=psi_m_control, __overrides = __sub_digital_control_overrides))
   end
   # Subcomponent delay_d of type BlockComponents.Nonlinear.PadeDelay
   __sub_delay_d_overrides = __pop_subcomponent_overrides!(__overrides, "delay_d")

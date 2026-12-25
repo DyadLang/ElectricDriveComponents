@@ -20,9 +20,11 @@ errors left by a disturbance or a voltage limit decay at the rate `w_dist`. With
 active resistance they would decay at the much slower winding rate `Rs/L`. Feedforward
 removes the speed-dependent coupling between the axes and the magnet back-EMF.
 
-The voltage command stays inside the circle of radius `m_max*v_dc/sqrt(3)`. The d axis has
-priority and the q axis gets what is left, so field weakening keeps working when voltage
-runs out. Back-calculation keeps the integrators from winding up.
+The voltage command stays inside the circle of radius `m_max*v_dc/sqrt(3)`. The d axis
+comes first and the q axis gets what is left, so field weakening keeps working when voltage
+runs out. If the d-axis voltage and the back-EMF together don't fit in the circle, the d axis
+gets only its share of it. Otherwise a sudden voltage loss could leave the q axis with nothing
+against the back-EMF, and the current would run away. Back-calculation keeps the integrators from winding up.
 
 Use `DiscreteDQCurrentController` for the sampled version of the same controller.
 
@@ -59,6 +61,8 @@ Use `DiscreteDQCurrentController` for the sampled version of the same controller
 | `u_d`         | Direct-axis voltage before the limit                         | V  |
 | `u_q`         | Quadrature-axis voltage before the limit                         | V  |
 | `v_max`         | Largest allowed peak phase voltage                         | V  |
+| `e_q`         | Speed-dependent voltage on the q axis                         | V  |
+| `v_d_max`         | Largest direct-axis voltage                         | V  |
 | `v_q_max`         | Voltage left for the q axis                         | V  |
 """
 @component function DQCurrentController(; name = nothing, var"w_bw"=2 * pi * 1000, var"p"=Float64(4), var"Rs"=0.2, var"Ld"=0.0005, var"Lq"=0.0005, var"psi_m"=0.052, var"m_max"=0.95, var"w_dist"=nothing, __overrides = Dict{String, Any}())
@@ -148,6 +152,8 @@ Use `DiscreteDQCurrentController` for the sampled version of the same controller
   append!(__vars, @variables (u_d(t)::Real), [description = "Direct-axis voltage before the limit"])
   append!(__vars, @variables (u_q(t)::Real), [description = "Quadrature-axis voltage before the limit"])
   append!(__vars, @variables (v_max(t)::Real), [description = "Largest allowed peak phase voltage"])
+  append!(__vars, @variables (e_q(t)::Real), [description = "Speed-dependent voltage on the q axis"])
+  append!(__vars, @variables (v_d_max(t)::Real), [description = "Largest direct-axis voltage"])
   append!(__vars, @variables (v_q_max(t)::Real), [description = "Voltage left for the q axis"])
 
   ### Variables (assignments)
@@ -168,6 +174,12 @@ Use `DiscreteDQCurrentController` for the sampled version of the same controller
   __ovr_v_max = pop!(__overrides, "v_max", nothing); isnothing(__ovr_v_max) || push!(__eqs, v_max ~ __ovr_v_max)
   __ovr_v_max__initial = pop!(__overrides, "v_max.initial", nothing); isnothing(__ovr_v_max__initial) || (__initial_conditions[v_max] = __ovr_v_max__initial)
   __ovr_v_max__guess = pop!(__overrides, "v_max.guess", nothing)
+  __ovr_e_q = pop!(__overrides, "e_q", nothing); isnothing(__ovr_e_q) || push!(__eqs, e_q ~ __ovr_e_q)
+  __ovr_e_q__initial = pop!(__overrides, "e_q.initial", nothing); isnothing(__ovr_e_q__initial) || (__initial_conditions[e_q] = __ovr_e_q__initial)
+  __ovr_e_q__guess = pop!(__overrides, "e_q.guess", nothing)
+  __ovr_v_d_max = pop!(__overrides, "v_d_max", nothing); isnothing(__ovr_v_d_max) || push!(__eqs, v_d_max ~ __ovr_v_d_max)
+  __ovr_v_d_max__initial = pop!(__overrides, "v_d_max.initial", nothing); isnothing(__ovr_v_d_max__initial) || (__initial_conditions[v_d_max] = __ovr_v_d_max__initial)
+  __ovr_v_d_max__guess = pop!(__overrides, "v_d_max.guess", nothing)
   __ovr_v_q_max = pop!(__overrides, "v_q_max", nothing); isnothing(__ovr_v_q_max) || push!(__eqs, v_q_max ~ __ovr_v_q_max)
   __ovr_v_q_max__initial = pop!(__overrides, "v_q_max.initial", nothing); isnothing(__ovr_v_q_max__initial) || (__initial_conditions[v_q_max] = __ovr_v_q_max__initial)
   __ovr_v_q_max__guess = pop!(__overrides, "v_q_max.guess", nothing)
@@ -186,6 +198,8 @@ Use `DiscreteDQCurrentController` for the sampled version of the same controller
   isnothing(__ovr_u_d__guess) || (__guesses[u_d] = __ovr_u_d__guess)
   isnothing(__ovr_u_q__guess) || (__guesses[u_q] = __ovr_u_q__guess)
   isnothing(__ovr_v_max__guess) || (__guesses[v_max] = __ovr_v_max__guess)
+  isnothing(__ovr_e_q__guess) || (__guesses[e_q] = __ovr_e_q__guess)
+  isnothing(__ovr_v_d_max__guess) || (__guesses[v_d_max] = __ovr_v_d_max__guess)
   isnothing(__ovr_v_q_max__guess) || (__guesses[v_q_max] = __ovr_v_q_max__guess)
 
   ### Initialization Equations
@@ -196,9 +210,11 @@ Use `DiscreteDQCurrentController` for the sampled version of the same controller
   ### Equations
   push!(__eqs, v_max ~ m_max * v_dc / sqrt(3))
   push!(__eqs, u_d ~ w_bw * Ld * (i_d_ref - i_d) + x_d - (w_dist * Ld - Rs) * i_d - p * w * Lq * i_q)
-  push!(__eqs, u_q ~ w_bw * Lq * (i_q_ref - i_q) + x_q - (w_dist * Lq - Rs) * i_q + p * w * (Ld * i_d + psi_m))
+  push!(__eqs, u_q ~ w_bw * Lq * (i_q_ref - i_q) + x_q - (w_dist * Lq - Rs) * i_q + e_q)
+  push!(__eqs, e_q ~ p * w * (Ld * i_d + psi_m))
+  push!(__eqs, v_d_max ~ v_max * abs(u_d) / max(sqrt(u_d ^ 2 + e_q ^ 2), v_max, 0.000001))
   push!(__eqs, v_q_max ~ sqrt(max(v_max ^ 2 - v_d ^ 2, 0)))
-  push!(__eqs, v_d ~ min(max(u_d, -v_max), v_max))
+  push!(__eqs, v_d ~ min(max(u_d, -v_d_max), v_d_max))
   push!(__eqs, v_q ~ min(max(u_q, -v_q_max), v_q_max))
   push!(__eqs, ModelingToolkit.D_nounits(x_d) ~ w_bw * w_dist * Ld * (i_d_ref - i_d) + w_bw * (v_d - u_d))
   push!(__eqs, ModelingToolkit.D_nounits(x_q) ~ w_bw * w_dist * Lq * (i_q_ref - i_q) + w_bw * (v_q - u_q))
