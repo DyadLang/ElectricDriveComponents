@@ -27,6 +27,11 @@ TranslationalComponents = "3.0.1"
 Markdown = "1"
 JSON = "0.21, 1"
 TOML = "1"
+DyadInterface = "7.6"
+ModelingToolkit = "11.46"
+OrdinaryDiffEqDefault = "2.6"
+PrecompileTools = "1"
+RuntimeGeneratedFunctions = "0.5"
 
 [extras]
 DyadEcosystemDependencies = "7bc808db-8006-421e-b546-062440d520b7"
