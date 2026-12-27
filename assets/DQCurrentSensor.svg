@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
-  <rect x="8" y="8" width="984" height="984" rx="40" fill="#ffffff" stroke="#0f766e" stroke-width="12"/>
-  <path d="M0 500H200M800 500H1000M300 210V0M700 210V0" stroke="#0f766e" stroke-width="14"/>
-  <circle cx="500" cy="500" r="300" fill="#ccfbf1" stroke="#0f766e" stroke-width="12"/>
-  <text x="500" y="580" font-family="Arial, Helvetica, sans-serif" font-size="220" text-anchor="middle" fill="#134e4a">A</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><g fill="none" stroke="#372CD5" stroke-width="22" stroke-linejoin="round"><path d="M0 500H200M800 500H1000"/><path d="M300 275V0M700 275V0" stroke-width="13" stroke="#050033"/><circle cx="500" cy="500" r="300" fill="#F0F4FF"/><text x="500" y="590" font-family="Inter, Arial, Helvetica, sans-serif" font-size="260" text-anchor="middle" fill="#050033" stroke="none" font-weight="600">A</text></g></svg>

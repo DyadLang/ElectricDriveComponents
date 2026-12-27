@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
-  <rect x="8" y="8" width="984" height="984" rx="40" fill="#ffffff" stroke="#0f766e" stroke-width="12"/>
-  <path d="M160 200V840H880" stroke="#111827" stroke-width="12" fill="none"/>
-  <path d="M160 300H440C540 480 700 620 860 660" stroke="#0f766e" stroke-width="22" fill="none"/>
-  <text x="640" y="270" font-family="Arial, Helvetica, sans-serif" font-size="110" text-anchor="middle" fill="#134e4a">τ → i</text>
-  <text x="640" y="400" font-family="Arial, Helvetica, sans-serif" font-size="70" text-anchor="middle" fill="#134e4a">dq</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><g fill="none" stroke="#372CD5" stroke-width="22" stroke-linejoin="round"><rect x="15" y="15" width="970" height="970" rx="36" fill="#fff"/><path d="M170 170V830H850" stroke-width="13" stroke="#050033"/><path d="M170 140L146 196L194 196Z" fill="#050033" stroke="none"/><path d="M880 830L824 806L824 854Z" fill="#050033" stroke="none"/><path d="M170 310H400C500 480 640 600 830 650"/><text x="650" y="320" font-family="Inter, Arial, Helvetica, sans-serif" font-size="130" text-anchor="middle" fill="#050033" stroke="none" font-style="italic">τ → i</text></g></svg>

@@ -18,7 +18,7 @@ connector DQPort
 metadata {
   "Dyad": {
     "icons": {"default": "dyad://ElectricDriveComponents/DQPort.svg"},
-    "path": {"stroke": "#0f766e", "strokeWidth": "16"}
+    "path": {"stroke": "#372CD5", "strokeWidth": "12"}
   }
 }
 end

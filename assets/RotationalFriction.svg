@@ -1,17 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
-  <g fill="none" stroke="#000" stroke-width="28" stroke-linecap="round">
-    <!-- shafts -->
-    <line x1="0"    y1="500" x2="420" y2="500"/>
-    <line x1="1000" y1="500" x2="580" y2="500"/>
-    <!-- left friction plate -->
-    <line x1="420" y1="260" x2="420" y2="740"/>
-    <!-- right friction plate -->
-    <line x1="580" y1="260" x2="580" y2="740"/>
-  </g>
-  <!-- plate bodies -->
-  <rect x="356" y="260" width="64" height="480" fill="#000"/>
-  <rect x="580" y="260" width="64" height="480" fill="#000"/>
-  <!-- port labels -->
-  <text x="70"  y="420" font-family="Helvetica, Arial, sans-serif" font-size="120" fill="#000">R</text>
-  <text x="850" y="420" font-family="Helvetica, Arial, sans-serif" font-size="120" fill="#000">C</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><g fill="none" stroke="#372CD5" stroke-width="22" stroke-linejoin="round"><rect x="0" y="472.0" width="390" height="56" rx="0" fill="#9FADED" stroke-width="13"/><rect x="610" y="472.0" width="390" height="56" rx="0" fill="#9FADED" stroke-width="13"/><rect x="390" y="260" width="70" height="480" rx="0" fill="#F0F4FF"/><rect x="540" y="260" width="70" height="480" rx="0" fill="#F0F4FF"/><path d="M460 300L540 340M460 400L540 440M460 500L540 540M460 600L540 640M460 690L540 720" stroke-width="13" stroke="#050033"/></g></svg>
