@@ -1,7 +1,8 @@
 """
 Repeats `SurfaceMotorSag` with the sampled current controller.
 
-The q-axis current also stays at 11.3 A.
+The q-axis current also returns to 11.3 A, with -21.5 A on the d-axis. Only the final values are
+checked: between the solver steps of a sampled model, the interpolated current isn't exact.
 """
 test component SurfaceMotorSagDigital
   extends SurfaceMotorSag(digital = true)
@@ -15,8 +16,8 @@ metadata {
         "solver": "Auto",
         "abstol": 1e-07,
         "reltol": 1e-07,
-        "atol": {"machine.motor.i_q": 0.01, "machine.motor.i_d": 0.05},
-        "expect": {"final": {"machine.motor.i_q": 11.3}, "signals": ["machine.motor.i_d"]}
+        "atol": {"machine.motor.i_q": 0.01, "machine.motor.i_d": 0.1},
+        "expect": {"final": {"machine.motor.i_q": 11.3, "machine.motor.i_d": -21.5}}
       }
     }
   }

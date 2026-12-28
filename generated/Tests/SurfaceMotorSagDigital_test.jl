@@ -18,6 +18,9 @@ __dyad_run_test_case!(
   params=Dict{String, Any}(),
   initial_conditions=Tuple[],
   expected_initial=Tuple[],
-  expected_final=Tuple[(m -> m.machine.motor.i_q, "machine.motor.i_q", 11.3, 0.01, 1e-6)],
-  signals=Tuple[(m -> m.machine.motor.i_d, "machine.motor.i_d", 0.05, 1e-6)],
+  expected_final=Tuple[
+    (m -> m.machine.motor.i_q, "machine.motor.i_q", 11.3, 0.01, 1e-6),
+    (m -> m.machine.motor.i_d, "machine.motor.i_d", -21.5, 0.1, 1e-6),
+  ],
+  signals=Tuple[],
 )

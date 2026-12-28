@@ -9,7 +9,8 @@
 
 Repeats `SurfaceMotorSag` with the sampled current controller.
 
-The q-axis current also stays at 11.3 A.
+The q-axis current also returns to 11.3 A, with -21.5 A on the d-axis. Only the final values are
+checked: between the solver steps of a sampled model, the interpolated current isn't exact.
 
 ## Parameters:
 
