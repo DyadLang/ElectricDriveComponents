@@ -1,20 +1,15 @@
-using ElectricDriveComponents
-using Test
-using DyadInterface: symbolic_container
-using SciMLBase: successful_retcode
-
-const EDC = ElectricDriveComponents
-const T = EDC.Tests
-
-# TEST_GROUP selects "Generated", "Reference" or "Physics"; the default runs all of them.
-const GROUP = get(ENV, "TEST_GROUP", "All")
+# `GROUP` selects "Generated", "Reference", "Physics" or "Examples". `All` runs every group.
+const GROUP = get(ENV, "GROUP", "All")
 
 if GROUP in ("All", "Generated")
-    include("../generated/tests.jl")
+    include("test_generated.jl")
 end
 if GROUP in ("All", "Reference")
-    include("reference_tests.jl")
+    include("test_current_reference.jl")
 end
 if GROUP in ("All", "Physics")
-    include("physics_tests.jl")
+    include("test_physics.jl")
+end
+if GROUP in ("All", "Examples")
+    include("test_examples.jl")
 end

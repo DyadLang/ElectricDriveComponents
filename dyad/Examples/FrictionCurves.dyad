@@ -1,0 +1,122 @@
+"""
+Compares the four friction laws while the speed rises from -5 to 5 rad/s in 1 s.
+
+At 5 rad/s the viscous law gives 2.5e-3 N·m and the Coulomb law 0.0425 N·m. The Stribeck law
+peaks near 0.08 N·m at 2 rad/s.
+"""
+example component FrictionCurves
+  ramp = BlockComponents.Sources.Ramp(offset = -5.0, height = 10.0, duration = 1.0) {^ramp}
+  drive = RotationalComponents.Sources.VelocitySource(ref_type = RotationalComponents.Sources.ReferenceType.Exact()) {^drive}
+  ground = RotationalComponents.Components.Fixed() {^ground}
+  f_none = ElectricDriveComponents.Components.Friction(law = ElectricDriveComponents.Components.FrictionModel.NoFriction()) {^f_none}
+  f_lin = ElectricDriveComponents.Components.Friction(law = ElectricDriveComponents.Components.FrictionModel.Linear(d = 5e-4)) {^f_lin}
+  f_coul = ElectricDriveComponents.Components.Friction(law = ElectricDriveComponents.Components.FrictionModel.Coulomb(tau_C = 0.04, d = 5e-4)) {^f_coul}
+  f_strib = ElectricDriveComponents.Components.Friction(law = ElectricDriveComponents.Components.FrictionModel.Stribeck(tau_brk = 0.08, tau_C = 0.04, w_brk = 2.0, d = 5e-4)) {^f_strib}
+relations
+  initial drive.spline.phi = 0
+  connect(ramp.y, drive.w_ref) {^id8}
+  connect(drive.spline, f_none.spline_a, f_lin.spline_a, f_coul.spline_a, f_strib.spline_a) {^id9}
+  connect(drive.support, ground.spline, f_none.spline_b, f_lin.spline_b, f_coul.spline_b, f_strib.spline_b) {^id10}
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/FrictionCurves.svg"},
+    "tests": {
+      "case1": {
+        "stop": 1.0,
+        "solver": "AutoImplicit",
+        "abstol": 1e-06,
+        "reltol": 1e-06,
+        "atol": {
+          "f_none.tau_f": 1e-09,
+          "f_lin.tau_f": 1e-06,
+          "f_coul.tau_f": 1e-06,
+          "f_strib.tau_f": 0.0001
+        },
+        "expect": {
+          "final": {"f_none.tau_f": 0.0, "f_lin.tau_f": 0.0025, "f_coul.tau_f": 0.0425},
+          "signals": ["f_strib.tau_f"]
+        }
+      }
+    }
+  },
+  "_links": {
+    "ramp": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 45, "y1": 420, "x2": 155, "y2": 530, "rot": 0}
+        }
+      }
+    },
+    "drive": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 235, "y1": 420, "x2": 345, "y2": 530, "rot": 0}
+        }
+      }
+    },
+    "ground": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 750, "y1": 950, "x2": 850, "y2": 1050, "rot": 0}
+        }
+      }
+    },
+    "f_none": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 560, "y1": 70, "x2": 680, "y2": 190, "rot": 0}
+        }
+      }
+    },
+    "f_lin": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 560, "y1": 300, "x2": 680, "y2": 420, "rot": 0}
+        }
+      }
+    },
+    "f_coul": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 560, "y1": 530, "x2": 680, "y2": 650, "rot": 0}
+        }
+      }
+    },
+    "f_strib": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 560, "y1": 760, "x2": 680, "y2": 880, "rot": 0}
+        }
+      }
+    },
+    "id8": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id9": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": 2, "M": [{"x": 450, "y": 130}], "E": -1},
+          {"S": 3, "M": [{"x": 450, "y": 360}], "E": -1},
+          {"S": 4, "M": [{"x": 450, "y": 590}], "E": -1},
+          {"S": 5, "M": [{"x": 450, "y": 820}], "E": -1}
+        ],
+        "junctions": [{"x": 450, "y": 475}],
+        "renderStyle": "standard"
+      }
+    },
+    "id10": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [{"x": 290, "y": 940}], "E": -1},
+          {"S": 2, "M": [], "E": -1},
+          {"S": 3, "M": [{"x": 800, "y": 130}], "E": -1},
+          {"S": 4, "M": [{"x": 800, "y": 360}], "E": -1},
+          {"S": 5, "M": [{"x": 800, "y": 590}], "E": -1},
+          {"S": 6, "M": [{"x": 800, "y": 820}], "E": -1}
+        ],
+        "junctions": [{"x": 800, "y": 940}],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

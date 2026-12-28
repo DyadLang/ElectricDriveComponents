@@ -14,10 +14,10 @@ __dyad_run_test_case!(
   stop=1e-1,
   abstol=1e-7,
   reltol=1e-7,
-  solver=ODEAlg.Auto(),
+  solver=ODEAlg.AutoImplicit(),
   params=Dict{String, Any}(),
   initial_conditions=Tuple[],
   expected_initial=Tuple[],
-  expected_final=Tuple[],
+  expected_final=Tuple[(m -> m.load.w, "load.w", 262.04, 0.5, 1e-6)],
   signals=Tuple[(m -> m.load.w, "load.w", 0.5, 1e-6)],
 )

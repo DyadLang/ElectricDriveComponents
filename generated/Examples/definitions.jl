@@ -203,3 +203,5 @@ end
 
 include("FirstDriveTransient_definition.jl")
 include("FirstDrive_definition.jl")
+include("FrictionCurvesTransient_definition.jl")
+include("FrictionCurves_definition.jl")

@@ -4,4 +4,20 @@
 ### Instead, update the Dyad source code and regenerate this file
 
 
-
+__dyad_run_test_case!(
+  ElectricDriveComponents.Tests.WeakeningSweep,
+  "case1 for ElectricDriveComponents.Tests.WeakeningSweep";
+  case_name="case1",
+  component_stem="WeakeningSweep",
+  module_path=String["Tests"],
+  start=0e+0,
+  stop=1e+0,
+  abstol=1e-6,
+  reltol=1e-6,
+  solver=ODEAlg.Auto(),
+  params=Dict{String, Any}(),
+  initial_conditions=Tuple[],
+  expected_initial=Tuple[],
+  expected_final=Tuple[(m -> m.timer.y, "timer.y", 0, 0.001, 1e-5)],
+  signals=Tuple[(m -> m.reference.i_d_ref, "reference.i_d_ref", 0.1, 1e-5)],
+)

@@ -1,0 +1,16 @@
+"""
+Selects the loss of a three-phase inverter, averaged over one electrical period.
+
+- `Lossless`: no loss
+- `IGBT`: each conducting device drops `V_on + R_on*i`; the diode is assumed to have the
+  same drop
+- `SiC`: MOSFETs conduct both ways through `R_on`, with no threshold voltage
+
+`E_sw` is the switching energy per ampere switched at the DC voltage `V_ref`: turn-on, turn-off
+and diode recovery together. It scales linearly with DC voltage and current. `f_sw` is the
+switching frequency in Hz. `V_on` and `V_ref` are in V, `R_on` in ohms and `E_sw` in J/A.
+"""
+enum InverterLossModel =
+  | Lossless
+  | IGBT(V_on::Real, R_on::Real, E_sw::Real, V_ref::Real, f_sw::Real)
+  | SiC(R_on::Real, E_sw::Real, V_ref::Real, f_sw::Real)

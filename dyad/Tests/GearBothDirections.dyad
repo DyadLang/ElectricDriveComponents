@@ -1,0 +1,109 @@
+"""
+Drives a damper through a gear while the torque reverses.
+
+Before the reversal the damper settles at the speed where the output torque,
+`2*8*0.9` N·m, equals `d*w/8`, so the rotor approaches 115.2 rad/s.
+"""
+test component GearBothDirections
+  torque = BlockComponents.Sources.Step(offset = 2.0, height = -4.0, start_time = 5.0) {^torque}
+  source = RotationalComponents.Sources.TorqueSource() {^source}
+  rotor = RotationalComponents.Components.Inertia(J = 0.01) {^rotor}
+  gear = ElectricDriveComponents.Components.LossyGear(ratio = 8.0, efficiency = 0.9) {^gear}
+  load = RotationalComponents.Components.Damper(d = 1.0) {^load}
+  fixed = RotationalComponents.Components.Fixed() {^fixed}
+  "Energy put in at the fast side"
+  variable E_in::Energy
+  "Energy received at the slow side"
+  variable E_out::Energy
+  "Energy lost in the gear"
+  variable E_loss::Energy
+relations
+  initial rotor.w = 0
+  initial rotor.phi = 0
+  initial E_in = 0
+  initial E_out = 0
+  initial E_loss = 0
+  connect(torque.y, source.tau) {^id7}
+  connect(source.spline, rotor.spline_a) {^id8}
+  connect(rotor.spline_b, gear.spline_a) {^id9}
+  connect(gear.spline_b, load.spline_a) {^id10}
+  connect(source.support, gear.support, load.spline_b, fixed.spline) {^id11}
+  der(E_in) = gear.P_a
+  der(E_out) = -gear.spline_b.tau * gear.w_a / gear.ratio
+  der(E_loss) = gear.P_loss
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/GearBothDirections.svg"},
+    "tests": {
+      "case1": {
+        "stop": 5.0,
+        "solver": "Auto",
+        "abstol": 1e-09,
+        "reltol": 1e-09,
+        "atol": {"rotor.w": 0.001},
+        "expect": {"final": {"rotor.w": 115.1804}, "signals": ["rotor.w"]}
+      }
+    }
+  },
+  "_links": {
+    "torque": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 45, "y1": 245, "x2": 155, "y2": 355, "rot": 0}
+        }
+      }
+    },
+    "source": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 215, "y1": 245, "x2": 325, "y2": 355, "rot": 0}
+        }
+      }
+    },
+    "rotor": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 375, "y1": 245, "x2": 485, "y2": 355, "rot": 0}
+        }
+      }
+    },
+    "gear": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 530, "y1": 230, "x2": 670, "y2": 370, "rot": 0}
+        }
+      }
+    },
+    "load": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 725, "y1": 245, "x2": 835, "y2": 355, "rot": 0}
+        }
+      }
+    },
+    "fixed": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 550, "y1": 550, "x2": 650, "y2": 650, "rot": 0}
+        }
+      }
+    },
+    "id7": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id8": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id9": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id10": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id11": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [{"x": 270, "y": 480}], "E": -1},
+          {"S": 2, "M": [], "E": -1},
+          {"S": 3, "M": [{"x": 890, "y": 300}, {"x": 890, "y": 480}], "E": -1},
+          {"S": 4, "M": [], "E": -1}
+        ],
+        "junctions": [{"x": 600, "y": 480}],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

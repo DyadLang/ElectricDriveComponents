@@ -1,0 +1,205 @@
+"""
+Holds the torque current of a small motor while the DC voltage drops from 270 V to 200 V.
+
+`FieldWeakeningReference` adds negative d-axis current after the drop at 20 ms, so the q-axis
+current stays at 11.3 A.
+"""
+test component SurfaceMotorSag
+  v_supply = BlockComponents.Sources.Step(offset = 270.0, height = -70.0, start_time = 0.02) {^v_supply}
+  supply = ElectricalComponents.Analog.Sources.VoltageSource() {^supply}
+  ground = ElectricalComponents.Analog.Basic.Ground() {^ground}
+  i_q_cmd = BlockComponents.Sources.Constant(k = 11.3) {^i_q_cmd}
+  reference = ElectricDriveComponents.Components.FieldWeakeningReference(enable = enable, i_max = 40, p = 4, Rs = 0.2, Ls = 0.5e-3, psi_m = 0.052) {^reference}
+  machine = ElectricDriveComponents.Components.CurrentControlledPMSM(digital = digital, w_bw = 2 * pi * 1000, J = 2e-4, p = 4, Rs = 0.2, Ld = 0.5e-3, Lq = 0.5e-3, psi_m = 0.052) {^machine}
+  w_ref = BlockComponents.Sources.Constant(k = 628.3185) {^w_ref}
+  drive = RotationalComponents.Sources.VelocitySource(ref_type = RotationalComponents.Sources.ReferenceType.Exact()) {^drive}
+  fixed = RotationalComponents.Components.Fixed() {^fixed}
+  "Uses the sampled current controller"
+  structural parameter digital::Boolean = false
+  "Turns field weakening on"
+  parameter enable::Boolean = true
+relations
+  initial drive.spline.phi = 0
+  connect(v_supply.y, supply.V, reference.v_dc) {^id10}
+  connect(supply.p, machine.dc_p) {^id11}
+  connect(supply.n, machine.dc_n, ground.g) {^id12}
+  connect(i_q_cmd.y, reference.i_q_in) {^id13}
+  connect(machine.w, reference.w) {^id14}
+  connect(reference.i_d_ref, machine.i_d_ref) {^id15}
+  connect(reference.i_q_ref, machine.i_q_ref) {^id16}
+  connect(w_ref.y, drive.w_ref) {^id17}
+  connect(drive.spline, machine.shaft) {^id18}
+  connect(drive.support, machine.housing, fixed.spline) {^id19}
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/SurfaceMotorSag.svg"},
+    "tests": {
+      "case1": {
+        "stop": 0.05,
+        "solver": "Auto",
+        "abstol": 1e-07,
+        "reltol": 1e-07,
+        "atol": {"machine.motor.i_q": 0.01, "machine.motor.i_d": 0.05},
+        "expect": {"final": {"machine.motor.i_q": 11.3}, "signals": ["machine.motor.i_d"]}
+      }
+    }
+  },
+  "_links": {
+    "v_supply": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 40, "y1": 550, "x2": 140, "y2": 650, "rot": 0}
+        }
+      }
+    },
+    "supply": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 275, "y1": 645, "x2": 385, "y2": 755, "rot": 0}
+        }
+      }
+    },
+    "ground": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 400, "y1": 780, "x2": 480, "y2": 860, "rot": 0}
+        }
+      }
+    },
+    "i_q_cmd": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 40, "y1": 200, "x2": 140, "y2": 300, "rot": 0}
+        }
+      }
+    },
+    "reference": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 210, "y1": 200, "x2": 410, "y2": 400, "rot": 0}
+        }
+      }
+    },
+    "machine": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 520, "y1": 240, "x2": 760, "y2": 480, "rot": 0}
+        }
+      }
+    },
+    "w_ref": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 690, "y1": 630, "x2": 790, "y2": 730, "rot": 0}
+        }
+      }
+    },
+    "drive": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 825, "y1": 465, "x2": 935, "y2": 575, "rot": 270}
+        }
+      }
+    },
+    "fixed": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 750, "y1": 830, "x2": 850, "y2": 930, "rot": 0}
+        }
+      }
+    },
+    "id10": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": 2, "M": [{"x": 330, "y": 600}], "E": -1},
+          {"S": 3, "M": [{"x": 180, "y": 350}], "E": -1}
+        ],
+        "junctions": [{"x": 180, "y": 600}],
+        "renderStyle": "standard"
+      }
+    },
+    "id11": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [
+              {"x": 230, "y": 700},
+              {"x": 230, "y": 520},
+              {"x": 490, "y": 520},
+              {"x": 490, "y": 288}
+            ],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id12": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": 2, "M": [{"x": 505, "y": 432}, {"x": 505, "y": 700}], "E": -1},
+          {"S": 3, "M": [], "E": -1}
+        ],
+        "junctions": [{"x": 440, "y": 700}],
+        "renderStyle": "standard"
+      }
+    },
+    "id13": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id14": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [
+              {"x": 820, "y": 288},
+              {"x": 820, "y": 140},
+              {"x": 170, "y": 140},
+              {"x": 170, "y": 300}
+            ],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id15": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 480, "y": 267}, {"x": 480, "y": 336}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id16": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 450, "y": 333}, {"x": 450, "y": 384}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id17": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 880, "y": 680}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id18": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 880, "y": 360}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id19": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [{"x": 980, "y": 520}, {"x": 980, "y": 800}], "E": -1},
+          {"S": 2, "M": [{"x": 640, "y": 800}], "E": -1},
+          {"S": 3, "M": [], "E": -1}
+        ],
+        "junctions": [{"x": 800, "y": 800}],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

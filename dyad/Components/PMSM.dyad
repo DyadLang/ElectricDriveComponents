@@ -1,0 +1,124 @@
+"""
+Represents a permanent-magnet synchronous motor in the rotor d/q frame.
+
+The magnet flux lies on the d axis. With amplitude-invariant scaling (peak phase values)
+and `w_e = p*w`:
+
+```math
+v_d = R_s i_d + L_d \\frac{di_d}{dt} - w_e L_q i_q
+```
+```math
+v_q = R_s i_q + L_q \\frac{di_q}{dt} + w_e (L_d i_d + \\psi_m)
+```
+```math
+\\tau_{em} = \\frac{3}{2} p \\left(\\psi_m i_q + (L_d - L_q) i_d i_q\\right)
+```
+
+`L_d = L_q` gives a surface-magnet motor. `L_q > L_d` gives an interior-magnet motor,
+which adds reluctance torque. Positive `i_q` accelerates the shaft in the positive direction.
+
+Not included: magnetic saturation, slot harmonics, temperature effects and PWM ripple.
+Iron loss depends on speed only, so it isn't reduced by field weakening.
+"""
+component PMSM
+  "Stator terminals in the rotor frame"
+  port = ElectricDriveComponents.Interfaces.DQPort() {^port}
+  "Rotor shaft"
+  shaft = Spline() {^shaft}
+  "Motor housing"
+  housing = Spline() {^housing}
+  "Iron-loss model"
+  structural parameter iron_loss::IronLossModel = IronLossModel.Lossless()
+  "Number of pole pairs"
+  parameter p::Real
+  "Phase resistance"
+  parameter Rs::Resistance
+  "Direct-axis inductance"
+  parameter Ld::Inductance
+  "Quadrature-axis inductance"
+  parameter Lq::Inductance
+  "Magnet flux linkage, peak"
+  parameter psi_m::MagneticFlux
+  "Rotor inertia"
+  parameter J::MomentOfInertia
+  "Speed over which the hysteresis drag changes sign"
+  parameter w_reg::AngularVelocity = 0.5
+  "Direct-axis current"
+  variable i_d::Current
+  "Quadrature-axis current"
+  variable i_q::Current
+  "Phase current amplitude"
+  variable i_s::Current
+  "Phase voltage amplitude"
+  variable v_s::Voltage
+  "Rotor speed relative to the housing"
+  variable w::AngularVelocity
+  "Absolute rotor speed"
+  variable w_rotor::AngularVelocity
+  "Electrical angular frequency"
+  variable w_e::AngularVelocity
+  "Electromagnetic torque"
+  variable tau_em::Torque
+  "Iron-loss drag torque"
+  variable tau_fe::Torque
+  "Electrical input power"
+  variable P_in::Power
+  "Copper loss"
+  variable P_cu::Power
+  "Iron loss"
+  variable P_fe::Power
+relations
+  i_d = port.i_d
+  i_q = port.i_q
+  w_rotor = der(shaft.phi)
+  w = w_rotor - der(housing.phi)
+  w_e = p * w
+  port.v_d = Rs * i_d + Ld * der(i_d) - w_e * Lq * i_q
+  port.v_q = Rs * i_q + Lq * der(i_q) + w_e * (Ld * i_d + psi_m)
+  tau_em = 1.5 * p * (psi_m * i_q + (Ld - Lq) * i_d * i_q)
+  J * der(w_rotor) = tau_em - tau_fe + shaft.tau
+  housing.tau = tau_fe - tau_em
+  switch iron_loss
+    case Lossless
+      tau_fe = 0
+    case SpeedDependent
+      tau_fe = iron_loss.P_h / iron_loss.w_ref * tanh(w / w_reg) + iron_loss.P_e / iron_loss.w_ref ^ 2 * w
+  end
+  i_s = sqrt(i_d ^ 2 + i_q ^ 2 + 1e-12)
+  v_s = sqrt(port.v_d ^ 2 + port.v_q ^ 2 + 1e-12)
+  P_in = 1.5 * (port.v_d * i_d + port.v_q * i_q)
+  P_cu = 1.5 * Rs * (i_d ^ 2 + i_q ^ 2)
+  P_fe = tau_fe * w
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/PMSM.svg"},
+    "doc": {"behavior": false}
+  },
+  "_links": {
+    "port": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": -50, "y1": 450, "x2": 50, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": -50, "y1": 450, "x2": 50, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "shaft": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 950, "y1": 450, "x2": 1050, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 950, "y1": 450, "x2": 1050, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "housing": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 450, "y1": 950, "x2": 550, "y2": 1050, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 450, "y1": 950, "x2": 550, "y2": 1050, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

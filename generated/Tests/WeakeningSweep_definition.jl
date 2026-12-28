@@ -7,15 +7,17 @@
 @doc Markdown.doc"""
    WeakeningSweep(; name, w, v_dc, __overrides)
 
-`FieldWeakeningReference` on its own, for a q-axis request that sweeps from full braking to full
-drive in 1 s. At 170 V and 680 rad/s the current and voltage limits both matter.
+Sweeps the q-axis request of `FieldWeakeningReference` from full braking to full drive.
+
+At 170 V and 680 rad/s the current and voltage limits both matter. The request is symmetric
+about zero, so its integral over the sweep is zero.
 
 ## Parameters:
 
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
-| `w`         |                          | rad/s  |   680 |
-| `v_dc`         |                          | V  |   170 |
+| `w`         | Rotor speed                         | rad/s  |   680 |
+| `v_dc`         | DC voltage                         | V  |   170 |
 """
 @component function WeakeningSweep(; name = nothing, var"w"=Float64(680), var"v_dc"=Float64(170), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -53,10 +55,10 @@ drive in 1 s. At 170 V and 680 rad/s the current and voltage limits both matter.
 
   ### Symbolic Parameters
   __local__w = w
-  append!(__params, @parameters (w::Real))
+  append!(__params, @parameters (w::Real), [description = "Rotor speed"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, w, __local__w)
   __local__v_dc = v_dc
-  append!(__params, @parameters (v_dc::Real))
+  append!(__params, @parameters (v_dc::Real), [description = "DC voltage"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, v_dc, __local__v_dc)
 
   ### Final Parameters (assignments)
@@ -80,9 +82,9 @@ drive in 1 s. At 170 V and 680 rad/s the current and voltage limits both matter.
   # Subcomponent voltage of type BlockComponents.Sources.Constant
   __sub_voltage_overrides = __pop_subcomponent_overrides!(__overrides, "voltage")
   push!(__systems, @named voltage = BlockComponents.Sources.Constant(; k=v_dc, __overrides = __sub_voltage_overrides))
-  # Subcomponent reference of type ElectricDriveComponents.FieldWeakeningReference
+  # Subcomponent reference of type ElectricDriveComponents.Components.FieldWeakeningReference
   __sub_reference_overrides = __pop_subcomponent_overrides!(__overrides, "reference")
-  push!(__systems, @named reference = ElectricDriveComponents.FieldWeakeningReference(; i_max=Float64(35), __overrides = __sub_reference_overrides))
+  push!(__systems, @named reference = ElectricDriveComponents.Components.FieldWeakeningReference(; i_max=Float64(35), p=Float64(4), Rs=0.2, Ls=0.0005, psi_m=0.052, __overrides = __sub_reference_overrides))
   # Subcomponent timer of type BlockComponents.Continuous.Integrator
   __sub_timer_overrides = __pop_subcomponent_overrides!(__overrides, "timer")
   push!(__systems, @named timer = BlockComponents.Continuous.Integrator(; x0=Float64(0), __overrides = __sub_timer_overrides))

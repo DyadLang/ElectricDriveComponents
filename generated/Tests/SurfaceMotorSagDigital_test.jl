@@ -4,4 +4,20 @@
 ### Instead, update the Dyad source code and regenerate this file
 
 
-
+__dyad_run_test_case!(
+  ElectricDriveComponents.Tests.SurfaceMotorSagDigital,
+  "case1 for ElectricDriveComponents.Tests.SurfaceMotorSagDigital";
+  case_name="case1",
+  component_stem="SurfaceMotorSagDigital",
+  module_path=String["Tests"],
+  start=0e+0,
+  stop=5e-2,
+  abstol=1e-7,
+  reltol=1e-7,
+  solver=ODEAlg.Auto(),
+  params=Dict{String, Any}(),
+  initial_conditions=Tuple[],
+  expected_initial=Tuple[],
+  expected_final=Tuple[(m -> m.machine.motor.i_q, "machine.motor.i_q", 11.3, 0.01, 1e-6)],
+  signals=Tuple[(m -> m.machine.motor.i_d, "machine.motor.i_d", 0.05, 1e-6)],
+)

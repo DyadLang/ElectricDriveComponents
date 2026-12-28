@@ -10,3 +10,4 @@ end
 
 
 include("FirstDrive_experiment.jl")
+include("FrictionCurves_experiment.jl")

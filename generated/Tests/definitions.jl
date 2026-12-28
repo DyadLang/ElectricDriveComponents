@@ -8,8 +8,6 @@ using ModelingToolkit
 import Markdown
 using ModelingToolkit: t_nounits as t
 using OrdinaryDiffEqDefault
-using DyadInterface: ODEAlg, DEVerbosity, OptimizationLevel, SpecializationLevel
-using ModelingToolkit: SymbolicT, toggle_namespacing
 using RuntimeGeneratedFunctions
 RuntimeGeneratedFunctions.init(@__MODULE__)
 
@@ -201,20 +199,12 @@ component.
 end
 
 
-include("DriveRunUpDigitalTransient_definition.jl")
 include("DriveRunUpDigital_definition.jl")
-include("DriveRunUpTransient_definition.jl")
 include("DriveRunUp_definition.jl")
-include("GearBothDirectionsTransient_definition.jl")
 include("GearBothDirections_definition.jl")
-include("PMSMVoltageStepTransient_definition.jl")
 include("PMSMVoltageStep_definition.jl")
 include("ScrewDrive_definition.jl")
-include("SurfaceMotorSagDigitalTransient_definition.jl")
 include("SurfaceMotorSagDigital_definition.jl")
-include("SurfaceMotorSagTransient_definition.jl")
 include("SurfaceMotorSag_definition.jl")
-include("TransformRoundTripTransient_definition.jl")
 include("TransformRoundTrip_definition.jl")
-include("WeakeningSweepTransient_definition.jl")
 include("WeakeningSweep_definition.jl")

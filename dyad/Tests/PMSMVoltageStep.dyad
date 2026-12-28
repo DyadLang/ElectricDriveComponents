@@ -1,0 +1,131 @@
+"""
+Applies a d/q voltage to a motor held at 100 rad/s, starting from zero current.
+
+The motor data are the published 2.2 kW interior-magnet motor of the open-source simulator
+motulator. The expected currents come from that simulator, as recorded in
+`test/reference/pmsm_voltage_step.csv`.
+"""
+test component PMSMVoltageStep
+  v_d = BlockComponents.Sources.Constant(k = -150.0) {^v_d}
+  v_q = BlockComponents.Sources.Constant(k = 250.0) {^v_q}
+  source = ElectricDriveComponents.Components.DQVoltageSource() {^source}
+  motor = ElectricDriveComponents.Components.PMSM(p = 3, Rs = 3.6, Ld = 0.036, Lq = 0.051, psi_m = 0.545, J = 0.015) {^motor}
+  w_ref = BlockComponents.Sources.Constant(k = 100.0) {^w_ref}
+  drive = RotationalComponents.Sources.VelocitySource(ref_type = RotationalComponents.Sources.ReferenceType.Exact()) {^drive}
+  fixed = RotationalComponents.Components.Fixed() {^fixed}
+relations
+  initial motor.i_d = 0
+  initial motor.i_q = 0
+  initial drive.spline.phi = 0
+  connect(v_d.y, source.v_d) {^id8}
+  connect(v_q.y, source.v_q) {^id9}
+  connect(source.port, motor.port) {^id10}
+  connect(w_ref.y, drive.w_ref) {^id11}
+  connect(drive.spline, motor.shaft) {^id12}
+  connect(drive.support, motor.housing, fixed.spline) {^id13}
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/PMSMVoltageStep.svg"},
+    "tests": {
+      "case1": {
+        "stop": 0.1,
+        "solver": "Auto",
+        "abstol": 1e-09,
+        "reltol": 1e-09,
+        "atol": {"motor.i_d": 0.001, "motor.i_q": 0.001},
+        "expect": {
+          "final": {"motor.i_d": 4.399335, "motor.i_q": 10.837625},
+          "signals": ["motor.i_d", "motor.i_q"]
+        }
+      }
+    }
+  },
+  "_links": {
+    "v_d": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 65, "y1": 125, "x2": 175, "y2": 235, "rot": 0}
+        }
+      }
+    },
+    "v_q": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 65, "y1": 345, "x2": 175, "y2": 455, "rot": 0}
+        }
+      }
+    },
+    "source": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 270, "y1": 220, "x2": 410, "y2": 360, "rot": 0}
+        }
+      }
+    },
+    "motor": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 490, "y1": 220, "x2": 630, "y2": 360, "rot": 0}
+        }
+      }
+    },
+    "w_ref": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 590, "y1": 570, "x2": 690, "y2": 670, "rot": 0}
+        }
+      }
+    },
+    "drive": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 700, "y1": 420, "x2": 820, "y2": 540, "rot": 270}
+        }
+      }
+    },
+    "fixed": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 710, "y1": 810, "x2": 810, "y2": 910, "rot": 0}
+        }
+      }
+    },
+    "id8": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 230, "y": 180}, {"x": 230, "y": 267}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id9": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 230, "y": 400}, {"x": 230, "y": 313}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id10": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id11": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 760, "y": 620}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id12": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 760, "y": 290}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id13": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [{"x": 900, "y": 480}, {"x": 900, "y": 780}], "E": -1},
+          {"S": 2, "M": [{"x": 560, "y": 780}], "E": -1},
+          {"S": 3, "M": [], "E": -1}
+        ],
+        "junctions": [{"x": 760, "y": 780}],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

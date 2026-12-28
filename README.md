@@ -10,6 +10,9 @@ doesn't have to resolve the PWM.
 
 ## What's inside
 
+Parts are in `ElectricDriveComponents.Components`, and the `DQPort` connector is in
+`ElectricDriveComponents.Interfaces`.
+
 | Component | Purpose |
 |---|---|
 | `PMSM` | Permanent-magnet synchronous motor, surface or interior magnets, with optional iron loss |
@@ -41,7 +44,9 @@ component MyDrive
   battery = ElectricalComponents.Analog.Sources.VoltageSource()
   ground = ElectricalComponents.Analog.Basic.Ground()
   torque = BlockComponents.Sources.Step(height = 3.5, start_time = 0.01)
-  drive = ElectricDriveComponents.PMSMDrive()
+  drive = ElectricDriveComponents.Components.PMSMDrive(
+    i_max = 40, w_bw = 2 * pi * 1000, J = 2e-4,
+    p = 4, Rs = 0.2, Ld = 0.5e-3, Lq = 0.5e-3, psi_m = 0.052)
   load = RotationalComponents.Components.Inertia(J = 1e-3)
   fixed = RotationalComponents.Components.Fixed()
 relations
@@ -56,29 +61,38 @@ relations
 end
 ```
 
-This is `Examples.FirstDrive` in the library; run it with
-`ElectricDriveComponents.Examples.FirstDriveTransient()`. Change one line to swap the inverter, for example
-`PMSMDrive(inverter_loss = ElectricDriveComponents.InverterLossModel.SiC())`.
+This is `Examples.FirstDrive` in the library. Run it with:
 
-## How it is checked
+```julia
+using ElectricDriveComponents
+ElectricDriveComponents.Examples.FirstDriveTransient()
+```
 
-| Part | Checked against |
-|---|---|
-| `PMSM` | The open-source simulator [motulator](https://github.com/Aalto-Electric-Drives/motulator) (MIT licence), for a voltage step on its published 2.2 kW interior-magnet motor. Largest difference below 1e-6 A |
-| `CurrentReference` | An exhaustive search over the d/q plane: 198 operating points for two motors, motoring and braking |
-| `AveragedInverter` losses | Device losses integrated over the current waveform |
-| `PMSMDrive` | Energy balance of a full-torque run-up past the voltage limit; the digital controller against the continuous one |
-| `LossyGear`, `Friction`, transforms | Hand calculations |
+The drive has no loss until you choose a loss model. To add one, pass your device data, for
+example:
 
-These checks show that the equations are implemented correctly. They aren't a comparison with
-a real drive.
+```dyad
+inverter_loss = ElectricDriveComponents.Components.InverterLossModel.SiC(
+  R_on = 2.5e-3, E_sw = 3.0e-5, V_ref = 400.0, f_sw = 5000.0)
+```
+
+`Examples.FrictionCurves` compares the friction laws.
+
+## Tests
+
+`PMSM` is compared with the open-source simulator
+[motulator](https://github.com/Aalto-Electric-Drives/motulator) (MIT license), for a voltage
+step on its published 2.2 kW interior-magnet motor. The largest difference is below 1e-6 A.
+
+The other tests check that the equations are implemented correctly: limits, power and energy
+balances, and steady states. None of this is a comparison with a measured drive.
 
 ## Limits
 
-Not included: PWM ripple, dead time, overmodulation, magnetic saturation, temperature effects
-and sensor errors. The default loss values are placeholders. Replace them with values from a
-datasheet before you draw conclusions from them. A model that contains
-`DigitalDQCurrentController` can't be linearized; use the continuous controller for that.
+Not included: PWM ripple, dead time, overmodulation, magnetic saturation, temperature
+effects and sensor errors. Motor, device and mechanical data have no defaults, so take them
+from a datasheet or a measurement. A model that contains `DigitalDQCurrentController` can't
+be linearized; use the continuous controller for that.
 
 ## Develop
 
@@ -89,7 +103,7 @@ dyad compile .
 julia +dyad-3.6.0 --project=. -e 'using Pkg; Pkg.test()'
 ```
 
-`TEST_GROUP=Reference`, `Physics` or `Generated` runs one part of the tests.
+`GROUP=Generated`, `Reference`, `Physics` or `Examples` runs one part of the tests.
 `test/reference/pmsm_voltage_step.py` regenerates the motulator data.
 
 `LeadScrewDriveTrain` and `Friction` come from

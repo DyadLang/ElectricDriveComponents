@@ -1,0 +1,9 @@
+"""
+Selects the no-load loss of a machine, applied as a drag torque on the rotor.
+
+`SpeedDependent` splits the loss into a part that grows with speed (hysteresis) and a
+part that grows with speed squared (eddy currents), given as powers in W at `w_ref` in rad/s.
+"""
+enum IronLossModel =
+  | Lossless
+  | SpeedDependent(P_h::Real, P_e::Real, w_ref::Real)

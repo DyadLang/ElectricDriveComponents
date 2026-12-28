@@ -1,0 +1,72 @@
+"""
+Applies friction torque between a shaft and its housing, with a selectable law.
+
+`w` is the speed of `spline_a`, the shaft side, relative to `spline_b`, the housing side.
+
+| Case | Friction torque |
+|---|---|
+| `NoFriction` | `0` |
+| `Linear(d)` | `d·w` (viscous) |
+| `Coulomb(tau_C, d)` | `tau_C·tanh(w/w_reg) + d·w` |
+| `Stribeck(tau_brk, tau_C, w_brk, d)` | `√(2e)·(tau_brk − tau_C)·e^(−(w/w_st)²)·w/w_st + tau_C·tanh(w/w_coul) + d·w` |
+
+The sign function is smoothed with `tanh` over a small regularization speed,
+so the model stays differentiable through zero speed; a hard `sign()` would
+make the solver chatter at standstill (`Coulomb` uses `w_reg`, `Stribeck`
+uses `w_coul = w_brk/10`). The Stribeck form is a common smooth one
+(`w_st = √2·w_brk`); its
+peak, at `w = w_brk`, is `tau_brk` (plus the small viscous term).
+"""
+component Friction
+  "Shaft side (the moving part)"
+  spline_a = Spline() {^spline_a}
+  "Housing side (usually grounded)"
+  spline_b = Spline() {^spline_b}
+  "Friction law"
+  structural parameter law::FrictionModel = FrictionModel.NoFriction()
+  "Regularization speed for the Coulomb sign transition"
+  parameter w_reg::AngularVelocity = 0.05
+  "Relative angle, shaft minus housing"
+  variable phi_rel::Angle
+  "Relative speed, shaft minus housing"
+  variable w::AngularVelocity
+  "Friction torque, opposing w"
+  variable tau_f::Torque
+relations
+  phi_rel = spline_a.phi - spline_b.phi
+  w = der(phi_rel)
+  spline_a.tau = tau_f
+  spline_b.tau = -tau_f
+  switch law
+    case NoFriction
+      tau_f = 0
+    case Linear
+      tau_f = law.d * w
+    case Coulomb
+      tau_f = law.tau_C * tanh(w / w_reg) + law.d * w
+    case Stribeck
+      # The Stribeck term peaks at `tau_brk` when `w = w_brk`.
+      tau_f = sqrt(2 * exp(1)) * (law.tau_brk - law.tau_C) * exp(-(w / (sqrt(2) * law.w_brk)) ^ 2) * w / (sqrt(2) * law.w_brk) + law.tau_C * tanh(w / (law.w_brk / 10)) + law.d * w
+  end
+metadata {
+  "Dyad": {"icons": {"default": "dyad://ElectricDriveComponents/Friction.svg"}},
+  "_links": {
+    "spline_a": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": -50, "y1": 450, "x2": 50, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": -50, "y1": 450, "x2": 50, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "spline_b": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 950, "y1": 450, "x2": 1050, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 950, "y1": 450, "x2": 1050, "y2": 550, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

@@ -1,0 +1,475 @@
+"""
+Represents a motor with its inverter and current control loop.
+
+It holds a d/q current controller, `AveragedInverter`, a current sensor and `PMSM`. Use it when an outer controller sets the d/q currents. `PMSMDrive`
+adds the current references for a torque request.
+
+The controller uses the motor's own parameters. `digital = false` uses the continuous
+current controller, and `with_delay = true` adds the average delay of the sampled one to it.
+`digital = true` uses the controller sampled every `Ts`, with a one-sample computing delay.
+A model with the digital controller can't be linearized, so use the continuous one with its
+delay for loop margins.
+"""
+component CurrentControlledPMSM
+  "Positive DC terminal"
+  dc_p = Pin() {^dc_p}
+  "Negative DC terminal"
+  dc_n = Pin() {^dc_n}
+  "Direct-axis current reference"
+  i_d_ref = RealInput() {^i_d_ref}
+  "Quadrature-axis current reference"
+  i_q_ref = RealInput() {^i_q_ref}
+  "Motor shaft"
+  shaft = Spline() {^shaft}
+  "Motor housing"
+  housing = Spline() {^housing}
+  "Measured rotor speed"
+  w = RealOutput() {^w}
+  "Measured DC voltage"
+  v_dc = RealOutput() {^v_dc}
+  "Continuous current controller, used when `digital = false`"
+  control = DQCurrentController(w_bw = w_bw, w_dist = w_dist, m_max = m_max, p = p, Rs = Rs, Ld = Ld, Lq = Lq, psi_m = psi_m_control) if !digital {^control}
+  "Sampled current controller, used when `digital = true`"
+  digital_control = DigitalDQCurrentController(final Ts = Ts, w_bw = w_bw, w_dist = w_dist, m_max = m_max, p = p, Rs = Rs, Ld = Ld, Lq = Lq, psi_m = psi_m_control) if digital {^digital_control}
+  delay_d = BlockComponents.Nonlinear.PadeDelay(n = 2, delayTime = 1.5 * Ts) if !digital and with_delay {^delay_d}
+  delay_q = BlockComponents.Nonlinear.PadeDelay(n = 2, delayTime = 1.5 * Ts) if !digital and with_delay {^delay_q}
+  inverter = AveragedInverter(loss = inverter_loss, m_max = m_max) {^inverter}
+  current_sensor = DQCurrentSensor() {^current_sensor}
+  motor = PMSM(i_d(initial = 0), i_q(initial = i_q0), iron_loss = iron_loss, J = J, p = p, Rs = Rs, Ld = Ld, Lq = Lq, psi_m = psi_m) {^motor}
+  speed_sensor = RotationalComponents.Sensors.VelocitySensor() {^speed_sensor}
+  voltage_sensor = ElectricalComponents.Analog.Sensors.VoltageSensor() {^voltage_sensor}
+  "Uses the sampled current controller"
+  structural parameter digital::Boolean = false
+  "Sample period in seconds, used when `digital` or `with_delay` is true"
+  structural parameter Ts::Real = 5e-5
+  "Adds the average delay of the sampled controller, `1.5*Ts`, to the continuous one"
+  structural parameter with_delay::Boolean = false
+  "Inverter loss model"
+  structural parameter inverter_loss::InverterLossModel = InverterLossModel.Lossless()
+  "Motor iron-loss model"
+  structural parameter iron_loss::IronLossModel = IronLossModel.Lossless()
+  "Usable part of the linear modulation range"
+  parameter m_max::Real = 0.95
+  "Current-loop bandwidth"
+  parameter w_bw::AngularVelocity
+  "Rate at which current errors after a disturbance decay"
+  parameter w_dist::AngularVelocity = 0.2 * w_bw
+  "Number of pole pairs"
+  parameter p::Real
+  "Phase resistance"
+  parameter Rs::Resistance
+  "Direct-axis inductance"
+  parameter Ld::Inductance
+  "Quadrature-axis inductance"
+  parameter Lq::Inductance
+  "Magnet flux linkage, peak"
+  parameter psi_m::MagneticFlux
+  "Magnet flux linkage that the current controller assumes"
+  parameter psi_m_control::MagneticFlux = psi_m
+  "Rotor inertia"
+  parameter J::MomentOfInertia
+  "Initial quadrature-axis current"
+  parameter i_q0::Current = 0
+relations
+  connect(dc_p, inverter.dc_p, voltage_sensor.p) {^id18}
+  connect(dc_n, inverter.dc_n, voltage_sensor.n) {^id19}
+  connect(inverter.port, current_sensor.a) {^id20}
+  connect(current_sensor.b, motor.port) {^id21}
+  connect(motor.shaft, shaft, speed_sensor.spline) {^id22}
+  connect(motor.housing, housing) {^id23}
+  connect(speed_sensor.w, w) {^id24}
+  connect(voltage_sensor.v, v_dc) {^id25}
+  if digital
+    connect(i_d_ref, digital_control.i_d_ref) {^id26}
+    connect(i_q_ref, digital_control.i_q_ref) {^id27}
+    connect(current_sensor.i_d, digital_control.i_d) {^id28}
+    connect(current_sensor.i_q, digital_control.i_q) {^id29}
+    connect(speed_sensor.w, digital_control.w) {^id30}
+    connect(voltage_sensor.v, digital_control.v_dc) {^id31}
+    connect(digital_control.v_d, inverter.v_d_ref) {^id32}
+    connect(digital_control.v_q, inverter.v_q_ref) {^id33}
+  else
+    connect(i_d_ref, control.i_d_ref) {^id34}
+    connect(i_q_ref, control.i_q_ref) {^id35}
+    connect(current_sensor.i_d, control.i_d) {^id36}
+    connect(current_sensor.i_q, control.i_q) {^id37}
+    connect(speed_sensor.w, control.w) {^id38}
+    connect(voltage_sensor.v, control.v_dc) {^id39}
+    if with_delay
+      connect(control.v_d, delay_d.u) {^id40}
+      connect(control.v_q, delay_q.u) {^id41}
+      connect(delay_d.y, inverter.v_d_ref) {^id42}
+      connect(delay_q.y, inverter.v_q_ref) {^id43}
+    else
+      connect(control.v_d, inverter.v_d_ref) {^id44}
+      connect(control.v_q, inverter.v_q_ref) {^id45}
+    end
+  end
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/CurrentControlledPMSM.svg"},
+    "doc": {"behavior": false}
+  },
+  "_links": {
+    "dc_p": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "pos", "x1": -50, "y1": 150, "x2": 50, "y2": 250, "rot": 0},
+          "diagram": {"iconName": "pos", "x1": -30, "y1": 770, "x2": 30, "y2": 830, "rot": 0}
+        }
+      }
+    },
+    "dc_n": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "neg", "x1": -50, "y1": 750, "x2": 50, "y2": 850, "rot": 0},
+          "diagram": {"iconName": "neg", "x1": -30, "y1": 920, "x2": 30, "y2": 980, "rot": 0}
+        }
+      }
+    },
+    "i_d_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 350, "x2": 0, "y2": 450, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 140, "x2": 0, "y2": 240, "rot": 0}
+        }
+      }
+    },
+    "i_q_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 550, "x2": 0, "y2": 650, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 180, "x2": 0, "y2": 280, "rot": 0}
+        }
+      }
+    },
+    "shaft": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 950, "y1": 450, "x2": 1050, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 970, "y1": 610, "x2": 1030, "y2": 670, "rot": 0}
+        }
+      }
+    },
+    "housing": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 450, "y1": 950, "x2": 550, "y2": 1050, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 820, "y1": 970, "x2": 880, "y2": 1030, "rot": 0}
+        }
+      }
+    },
+    "w": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 150, "x2": 1100, "y2": 250, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 50, "x2": 1100, "y2": 150, "rot": 0}
+        }
+      }
+    },
+    "v_dc": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 750, "x2": 1100, "y2": 850, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 850, "x2": 1100, "y2": 950, "rot": 0}
+        }
+      }
+    },
+    "control": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 320, "y1": 150, "x2": 560, "y2": 430, "rot": 0}
+        }
+      }
+    },
+    "digital_control": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 320, "y1": 150, "x2": 560, "y2": 430, "rot": 0}
+        }
+      }
+    },
+    "delay_d": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 620, "y1": 205, "x2": 700, "y2": 285, "rot": 0}
+        }
+      }
+    },
+    "delay_q": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 620, "y1": 300, "x2": 700, "y2": 380, "rot": 0}
+        }
+      }
+    },
+    "inverter": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 360, "y1": 560, "x2": 520, "y2": 720, "rot": 0}
+        }
+      }
+    },
+    "current_sensor": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 600, "y1": 580, "x2": 720, "y2": 700, "rot": 0}
+        }
+      }
+    },
+    "motor": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 780, "y1": 570, "x2": 920, "y2": 710, "rot": 0}
+        }
+      }
+    },
+    "speed_sensor": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 840, "y1": 390, "x2": 920, "y2": 470, "rot": 180}
+        }
+      }
+    },
+    "voltage_sensor": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 180, "y1": 770, "x2": 260, "y2": 850, "rot": 0}
+        }
+      }
+    },
+    "id18": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [{"x": 130, "y": 800}], "E": -1},
+          {"S": -1, "M": [], "E": 2},
+          {"S": -1, "M": [{"x": 130, "y": 810}], "E": 3}
+        ],
+        "junctions": [{"x": 130, "y": 592}],
+        "renderStyle": "standard"
+      }
+    },
+    "id19": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [{"x": 310, "y": 688}], "E": 2},
+          {"S": -1, "M": [{"x": 310, "y": 810}], "E": 3}
+        ],
+        "junctions": [{"x": 310, "y": 950}],
+        "renderStyle": "standard"
+      }
+    },
+    "id20": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id21": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id22": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": -1, "M": [], "E": 2},
+          {"S": -1, "M": [{"x": 950, "y": 430}], "E": 3}
+        ],
+        "junctions": [{"x": 950, "y": 640}],
+        "renderStyle": "standard"
+      }
+    },
+    "id23": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id24": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 790, "y": 430}, {"x": 790, "y": 100}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id25": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 220, "y": 900}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id26": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id27": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id28": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [{"x": 636, "y": 545}, {"x": 285, "y": 545}, {"x": 285, "y": 270}],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id29": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [{"x": 684, "y": 520}, {"x": 260, "y": 520}, {"x": 260, "y": 310}],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id30": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [
+              {"x": 760, "y": 430},
+              {"x": 760, "y": 495},
+              {"x": 235, "y": 495},
+              {"x": 235, "y": 350}
+            ],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id31": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [{"x": 220, "y": 870}, {"x": 210, "y": 870}, {"x": 210, "y": 390}],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id32": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [{"x": 730, "y": 243}, {"x": 730, "y": 445}, {"x": 408, "y": 445}],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id33": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [{"x": 590, "y": 337}, {"x": 590, "y": 470}, {"x": 472, "y": 470}],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id34": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id35": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id36": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [{"x": 636, "y": 545}, {"x": 285, "y": 545}, {"x": 285, "y": 270}],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id37": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [{"x": 684, "y": 520}, {"x": 260, "y": 520}, {"x": 260, "y": 310}],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id38": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [
+              {"x": 760, "y": 430},
+              {"x": 760, "y": 495},
+              {"x": 235, "y": 495},
+              {"x": 235, "y": 350}
+            ],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id39": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [{"x": 220, "y": 870}, {"x": 210, "y": 870}, {"x": 210, "y": 390}],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id40": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id41": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id42": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [{"x": 730, "y": 245}, {"x": 730, "y": 445}, {"x": 408, "y": 445}],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id43": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [{"x": 715, "y": 340}, {"x": 715, "y": 470}, {"x": 472, "y": 470}],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id44": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [{"x": 730, "y": 243}, {"x": 730, "y": 445}, {"x": 408, "y": 445}],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id45": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [{"x": 590, "y": 337}, {"x": 590, "y": 470}, {"x": 472, "y": 470}],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

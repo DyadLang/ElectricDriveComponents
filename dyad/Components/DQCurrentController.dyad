@@ -1,0 +1,155 @@
+"""
+Computes the d/q voltage command from the current errors in continuous time.
+
+This is field-oriented control. Each axis has a PI controller with an active resistance `R_a = w_dist*L - Rs`:
+
+```math
+u = \omega_{bw} L (i_{ref} - i) + \omega_{bw} \omega_{dist} L \int (i_{ref} - i)\,dt - R_a i
+```
+
+The ideal current then follows its reference as a first-order lag with bandwidth `w_bw`, and
+errors left by a disturbance or a voltage limit decay at the rate `w_dist`. Without the
+active resistance they would decay at the much slower winding rate `Rs/L`. Feedforward
+removes the speed-dependent coupling between the axes and the magnet back-EMF.
+
+The voltage command stays inside the circle of radius `m_max*v_dc/sqrt(3)`. The d axis
+comes first and the q axis gets what is left, so field weakening keeps working when voltage
+runs out. If the d-axis voltage and the back-EMF together don't fit in the circle, the d axis
+gets only its share of it. Otherwise a sudden voltage loss could leave the q axis with nothing
+against the back-EMF, and the current would run away. Back-calculation keeps the integrators from winding up.
+
+Use `DiscreteDQCurrentController` for the sampled version of the same controller.
+"""
+component DQCurrentController
+  "Direct-axis current reference"
+  i_d_ref = RealInput() {^i_d_ref}
+  "Quadrature-axis current reference"
+  i_q_ref = RealInput() {^i_q_ref}
+  "Measured direct-axis current"
+  i_d = RealInput() {^i_d}
+  "Measured quadrature-axis current"
+  i_q = RealInput() {^i_q}
+  "Rotor speed (mechanical)"
+  w = RealInput() {^w}
+  "DC voltage"
+  v_dc = RealInput() {^v_dc}
+  "Direct-axis voltage command"
+  v_d = RealOutput() {^v_d}
+  "Quadrature-axis voltage command"
+  v_q = RealOutput() {^v_q}
+  "Current-loop bandwidth"
+  parameter w_bw::AngularVelocity
+  "Rate at which errors after a disturbance decay"
+  parameter w_dist::AngularVelocity = 0.2 * w_bw
+  "Number of pole pairs"
+  parameter p::Real
+  "Phase resistance"
+  parameter Rs::Resistance
+  "Direct-axis inductance"
+  parameter Ld::Inductance
+  "Quadrature-axis inductance"
+  parameter Lq::Inductance
+  "Magnet flux linkage, peak"
+  parameter psi_m::MagneticFlux
+  "Usable part of the linear modulation range"
+  parameter m_max::Real = 0.95
+  "Direct-axis integrator"
+  variable x_d::Voltage(initial = 0)
+  "Quadrature-axis integrator"
+  variable x_q::Voltage(initial = 0)
+  "Direct-axis voltage before the limit"
+  variable u_d::Voltage
+  "Quadrature-axis voltage before the limit"
+  variable u_q::Voltage
+  "Largest allowed peak phase voltage"
+  variable v_max::Voltage
+  "Speed-dependent voltage on the q axis"
+  variable e_q::Voltage
+  "Largest direct-axis voltage"
+  variable v_d_max::Voltage
+  "Voltage left for the q axis"
+  variable v_q_max::Voltage
+relations
+  v_max = m_max * v_dc / sqrt(3)
+  u_d = w_bw * Ld * (i_d_ref - i_d) + x_d - (w_dist * Ld - Rs) * i_d - p * w * Lq * i_q
+  u_q = w_bw * Lq * (i_q_ref - i_q) + x_q - (w_dist * Lq - Rs) * i_q + e_q
+  e_q = p * w * (Ld * i_d + psi_m)
+  v_d_max = v_max * abs(u_d) / max(sqrt(u_d ^ 2 + e_q ^ 2), v_max, 1e-6)
+  v_q_max = sqrt(max(v_max ^ 2 - v_d ^ 2, 0))
+  v_d = min(max(u_d, -v_d_max), v_d_max)
+  v_q = min(max(u_q, -v_q_max), v_q_max)
+  der(x_d) = w_bw * w_dist * Ld * (i_d_ref - i_d) + w_bw * (v_d - u_d)
+  der(x_q) = w_bw * w_dist * Lq * (i_q_ref - i_q) + w_bw * (v_q - u_q)
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/DQCurrentController.svg"},
+    "doc": {"behavior": false}
+  },
+  "_links": {
+    "i_d_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 92, "x2": 0, "y2": 192, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 92, "x2": 0, "y2": 192, "rot": 0}
+        }
+      }
+    },
+    "i_q_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 235, "x2": 0, "y2": 335, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 235, "x2": 0, "y2": 335, "rot": 0}
+        }
+      }
+    },
+    "i_d": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 378, "x2": 0, "y2": 478, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 378, "x2": 0, "y2": 478, "rot": 0}
+        }
+      }
+    },
+    "i_q": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 521, "x2": 0, "y2": 621, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 521, "x2": 0, "y2": 621, "rot": 0}
+        }
+      }
+    },
+    "w": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 664, "x2": 0, "y2": 764, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 664, "x2": 0, "y2": 764, "rot": 0}
+        }
+      }
+    },
+    "v_dc": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 807, "x2": 0, "y2": 907, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 807, "x2": 0, "y2": 907, "rot": 0}
+        }
+      }
+    },
+    "v_d": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0}
+        }
+      }
+    },
+    "v_q": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

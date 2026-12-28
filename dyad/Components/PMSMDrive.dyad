@@ -1,0 +1,205 @@
+"""
+Represents a torque-controlled motor drive for a DC supply and a shaft.
+
+It holds `CurrentReference` followed by `CurrentControlledPMSM`. See those two components for the control options.
+"""
+component PMSMDrive
+  "Positive DC terminal"
+  dc_p = Pin() {^dc_p}
+  "Negative DC terminal"
+  dc_n = Pin() {^dc_n}
+  "Requested electromagnetic torque"
+  tau_ref = RealInput() {^tau_ref}
+  "Motor shaft"
+  shaft = Spline() {^shaft}
+  "Motor housing"
+  housing = Spline() {^housing}
+  "Largest available torque in the requested direction"
+  tau_max = RealOutput() {^tau_max}
+  reference = CurrentReference(field_weakening = field_weakening, i_max = i_max, P_max = P_max, k_v = k_v, m_max = m_max, p = p, Rs = Rs, Ld = Ld, Lq = Lq, psi_m = psi_m) {^reference}
+  machine = CurrentControlledPMSM(digital = digital, Ts = Ts, with_delay = with_delay, inverter_loss = inverter_loss, iron_loss = iron_loss, w_bw = w_bw, w_dist = w_dist, m_max = m_max, J = J, p = p, Rs = Rs, Ld = Ld, Lq = Lq, psi_m = psi_m) {^machine}
+  "Uses the sampled current controller"
+  structural parameter digital::Boolean = false
+  "Sample period in seconds, used when `digital` or `with_delay` is true"
+  structural parameter Ts::Real = 5e-5
+  "Adds the average delay of the sampled controller, `1.5*Ts`, to the continuous one"
+  structural parameter with_delay::Boolean = false
+  "Inverter loss model"
+  structural parameter inverter_loss::InverterLossModel = InverterLossModel.Lossless()
+  "Motor iron-loss model"
+  structural parameter iron_loss::IronLossModel = IronLossModel.Lossless()
+  "Turns field weakening on"
+  parameter field_weakening::Boolean = true
+  "Peak phase current limit"
+  parameter i_max::Current
+  "Shaft power limit"
+  parameter P_max::Power = 1e9
+  "Part of the available voltage used for planning the current references"
+  parameter k_v::Real = 0.98
+  "Usable part of the linear modulation range"
+  parameter m_max::Real = 0.95
+  "Current-loop bandwidth"
+  parameter w_bw::AngularVelocity
+  "Rate at which current errors after a disturbance decay"
+  parameter w_dist::AngularVelocity = 0.2 * w_bw
+  "Number of pole pairs"
+  parameter p::Real
+  "Phase resistance"
+  parameter Rs::Resistance
+  "Direct-axis inductance"
+  parameter Ld::Inductance
+  "Quadrature-axis inductance"
+  parameter Lq::Inductance
+  "Magnet flux linkage, peak"
+  parameter psi_m::MagneticFlux
+  "Rotor inertia"
+  parameter J::MomentOfInertia
+relations
+  connect(tau_ref, reference.tau_ref) {^id9}
+  connect(reference.tau_max, tau_max) {^id10}
+  connect(dc_p, machine.dc_p) {^id11}
+  connect(dc_n, machine.dc_n) {^id12}
+  connect(reference.i_d_ref, machine.i_d_ref) {^id13}
+  connect(reference.i_q_ref, machine.i_q_ref) {^id14}
+  connect(machine.shaft, shaft) {^id15}
+  connect(machine.housing, housing) {^id16}
+  connect(machine.w, reference.w) {^id17}
+  connect(machine.v_dc, reference.v_dc) {^id18}
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/PMSMDrive.svg"},
+    "doc": {"behavior": false}
+  },
+  "_links": {
+    "dc_p": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "pos", "x1": -50, "y1": 150, "x2": 50, "y2": 250, "rot": 0},
+          "diagram": {"iconName": "pos", "x1": -30, "y1": 670, "x2": 30, "y2": 730, "rot": 0}
+        }
+      }
+    },
+    "dc_n": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "neg", "x1": -50, "y1": 750, "x2": 50, "y2": 850, "rot": 0},
+          "diagram": {"iconName": "neg", "x1": -30, "y1": 820, "x2": 30, "y2": 880, "rot": 0}
+        }
+      }
+    },
+    "tau_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 200, "x2": 0, "y2": 300, "rot": 0}
+        }
+      }
+    },
+    "shaft": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 950, "y1": 450, "x2": 1050, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 970, "y1": 470, "x2": 1030, "y2": 530, "rot": 0}
+        }
+      }
+    },
+    "housing": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 450, "y1": 950, "x2": 550, "y2": 1050, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 670, "y1": 970, "x2": 730, "y2": 1030, "rot": 0}
+        }
+      }
+    },
+    "tau_max": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 150, "x2": 1100, "y2": 250, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 50, "x2": 1100, "y2": 150, "rot": 0}
+        }
+      }
+    },
+    "reference": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 180, "y1": 190, "x2": 420, "y2": 430, "rot": 0}
+        }
+      }
+    },
+    "machine": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 560, "y1": 360, "x2": 840, "y2": 640, "rot": 0}
+        }
+      }
+    },
+    "id9": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id10": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 460, "y": 370}, {"x": 460, "y": 100}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id11": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 500, "y": 700}, {"x": 500, "y": 416}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id12": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 520, "y": 850}, {"x": 520, "y": 584}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id13": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 500, "y": 250}, {"x": 500, "y": 472}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id14": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 480, "y": 310}, {"x": 480, "y": 528}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id15": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id16": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id17": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [
+              {"x": 900, "y": 416},
+              {"x": 900, "y": 150},
+              {"x": 120, "y": 150},
+              {"x": 120, "y": 310}
+            ],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    },
+    "id18": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [
+              {"x": 900, "y": 584},
+              {"x": 900, "y": 760},
+              {"x": 120, "y": 760},
+              {"x": 120, "y": 370}
+            ],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

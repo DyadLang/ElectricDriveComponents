@@ -7,14 +7,16 @@
 @doc Markdown.doc"""
    SurfaceMotorSagDigital(; name, digital, enable, __overrides)
 
-The same case with the sampled current controller.
+Repeats `SurfaceMotorSag` with the sampled current controller.
+
+The q-axis current also stays at 11.3 A.
 
 ## Parameters:
 
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
-| `digital`         |                          | --  |   true |
-| `enable`         |                          | --  |   true |
+| `digital`         | Uses the sampled current controller                         | --  |   true |
+| `enable`         | Turns field weakening on                         | --  |   true |
 """
 @component function SurfaceMotorSagDigital(; name = nothing, var"digital"=true, var"enable"=true, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -52,7 +54,7 @@ The same case with the sampled current controller.
 
   ### Symbolic Parameters
   __local__enable = enable
-  append!(__params, @parameters (enable::Bool))
+  append!(__params, @parameters (enable::Bool), [description = "Turns field weakening on"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, enable, __local__enable)
 
   ### Final Parameters (assignments)
@@ -79,28 +81,12 @@ The same case with the sampled current controller.
   # Subcomponent i_q_cmd of type BlockComponents.Sources.Constant
   __sub_i_q_cmd_overrides = __pop_subcomponent_overrides!(__overrides, "i_q_cmd")
   push!(__systems, @named i_q_cmd = BlockComponents.Sources.Constant(; k=11.3, __overrides = __sub_i_q_cmd_overrides))
-  # Subcomponent reference of type ElectricDriveComponents.FieldWeakeningReference
+  # Subcomponent reference of type ElectricDriveComponents.Components.FieldWeakeningReference
   __sub_reference_overrides = __pop_subcomponent_overrides!(__overrides, "reference")
-  push!(__systems, @named reference = ElectricDriveComponents.FieldWeakeningReference(; enable=enable, __overrides = __sub_reference_overrides))
-  # Subcomponent control of type ElectricDriveComponents.DQCurrentController
-  __sub_control_overrides = __pop_subcomponent_overrides!(__overrides, "control")
-  if !digital
-    push!(__systems, @named control = ElectricDriveComponents.DQCurrentController(; __overrides = __sub_control_overrides))
-  end
-  # Subcomponent digital_control of type ElectricDriveComponents.DigitalDQCurrentController
-  __sub_digital_control_overrides = __pop_subcomponent_overrides!(__overrides, "digital_control")
-  if digital
-    push!(__systems, @named digital_control = ElectricDriveComponents.DigitalDQCurrentController(; __overrides = __sub_digital_control_overrides))
-  end
-  # Subcomponent inverter of type ElectricDriveComponents.AveragedInverter
-  __sub_inverter_overrides = __pop_subcomponent_overrides!(__overrides, "inverter")
-  push!(__systems, @named inverter = ElectricDriveComponents.AveragedInverter(; __overrides = __sub_inverter_overrides))
-  # Subcomponent sensor of type ElectricDriveComponents.DQCurrentSensor
-  __sub_sensor_overrides = __pop_subcomponent_overrides!(__overrides, "sensor")
-  push!(__systems, @named sensor = ElectricDriveComponents.DQCurrentSensor(; __overrides = __sub_sensor_overrides))
-  # Subcomponent motor of type ElectricDriveComponents.PMSM
-  __sub_motor_overrides = __pop_subcomponent_overrides!(__overrides, "motor")
-  push!(__systems, @named motor = ElectricDriveComponents.PMSM(; __overrides = __sub_motor_overrides))
+  push!(__systems, @named reference = ElectricDriveComponents.Components.FieldWeakeningReference(; enable=enable, i_max=Float64(40), p=Float64(4), Rs=0.2, Ls=0.0005, psi_m=0.052, __overrides = __sub_reference_overrides))
+  # Subcomponent machine of type ElectricDriveComponents.Components.CurrentControlledPMSM
+  __sub_machine_overrides = __pop_subcomponent_overrides!(__overrides, "machine")
+  push!(__systems, @named machine = ElectricDriveComponents.Components.CurrentControlledPMSM(; digital=digital, w_bw=2 * pi * 1000, J=0.0002, p=Float64(4), Rs=0.2, Ld=0.0005, Lq=0.0005, psi_m=0.052, __overrides = __sub_machine_overrides))
   # Subcomponent w_ref of type BlockComponents.Sources.Constant
   __sub_w_ref_overrides = __pop_subcomponent_overrides!(__overrides, "w_ref")
   push!(__systems, @named w_ref = BlockComponents.Sources.Constant(; k=628.3185, __overrides = __sub_w_ref_overrides))
@@ -117,8 +103,6 @@ The same case with the sampled current controller.
   ### Guesses
 
   ### Initialization Equations
-  push!(__initialization_eqs, motor.i_d ~ 0)
-  push!(__initialization_eqs, motor.i_q ~ 0)
   push!(__initialization_eqs, drive.spline.phi ~ 0)
 
   ### Assertions
@@ -126,35 +110,15 @@ The same case with the sampled current controller.
 
   ### Equations
   push!(__eqs, connect(v_supply.y, supply.V, reference.v_dc))
-  push!(__eqs, connect(supply.p, inverter.dc_p))
-  push!(__eqs, connect(supply.n, inverter.dc_n, ground.g))
-  push!(__eqs, connect(inverter.port, sensor.a))
-  push!(__eqs, connect(sensor.b, motor.port))
+  push!(__eqs, connect(supply.p, machine.dc_p))
+  push!(__eqs, connect(supply.n, machine.dc_n, ground.g))
   push!(__eqs, connect(i_q_cmd.y, reference.i_q_in))
-  push!(__eqs, connect(w_ref.y, drive.w_ref, reference.w))
-  push!(__eqs, connect(drive.spline, motor.shaft))
-  push!(__eqs, connect(drive.support, motor.housing, fixed.spline))
-
-  ### Control Structures
-  if digital
-    push!(__eqs, connect(reference.i_d_ref, digital_control.i_d_ref))
-    push!(__eqs, connect(reference.i_q_ref, digital_control.i_q_ref))
-    push!(__eqs, connect(sensor.i_d, digital_control.i_d))
-    push!(__eqs, connect(sensor.i_q, digital_control.i_q))
-    push!(__eqs, connect(w_ref.y, digital_control.w))
-    push!(__eqs, connect(v_supply.y, digital_control.v_dc))
-    push!(__eqs, connect(digital_control.v_d, inverter.v_d_ref))
-    push!(__eqs, connect(digital_control.v_q, inverter.v_q_ref))
-  else
-    push!(__eqs, connect(reference.i_d_ref, control.i_d_ref))
-    push!(__eqs, connect(reference.i_q_ref, control.i_q_ref))
-    push!(__eqs, connect(sensor.i_d, control.i_d))
-    push!(__eqs, connect(sensor.i_q, control.i_q))
-    push!(__eqs, connect(w_ref.y, control.w))
-    push!(__eqs, connect(v_supply.y, control.v_dc))
-    push!(__eqs, connect(control.v_d, inverter.v_d_ref))
-    push!(__eqs, connect(control.v_q, inverter.v_q_ref))
-  end
+  push!(__eqs, connect(machine.w, reference.w))
+  push!(__eqs, connect(reference.i_d_ref, machine.i_d_ref))
+  push!(__eqs, connect(reference.i_q_ref, machine.i_q_ref))
+  push!(__eqs, connect(w_ref.y, drive.w_ref))
+  push!(__eqs, connect(drive.spline, machine.shaft))
+  push!(__eqs, connect(drive.support, machine.housing, fixed.spline))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

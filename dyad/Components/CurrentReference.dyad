@@ -1,0 +1,115 @@
+"""
+Computes the d/q currents with the least copper loss for a requested torque.
+
+Below the voltage limit this is the maximum-torque-per-ampere point. Above it, the d-axis
+current is lowered just enough to stay within the voltage limit (field weakening). A torque that can't
+be reached is reduced to the largest one possible within:
+
+- peak phase current `i_max`
+- peak phase voltage `k_v*m_max*v_dc/sqrt(3)`
+- shaft power `P_max`, in motoring and braking
+
+`tau_max` is the largest torque available in the requested direction. With
+`field_weakening = false` the voltage limit is ignored here, and the current controller runs
+out of voltage instead. The solution is computed at every step by
+`pmsm_reference` in `dyad/Components/current_reference.jl`. It needs `Lq >= Ld`.
+"""
+component CurrentReference
+  "Requested electromagnetic torque"
+  tau_ref = RealInput() {^tau_ref}
+  "Rotor speed (mechanical)"
+  w = RealInput() {^w}
+  "DC voltage"
+  v_dc = RealInput() {^v_dc}
+  "Direct-axis current reference"
+  i_d_ref = RealOutput() {^i_d_ref}
+  "Quadrature-axis current reference"
+  i_q_ref = RealOutput() {^i_q_ref}
+  "Largest available torque in the requested direction"
+  tau_max = RealOutput() {^tau_max}
+  "Turns field weakening on"
+  parameter field_weakening::Boolean = true
+  "Peak phase current limit"
+  parameter i_max::Current
+  "Shaft power limit"
+  parameter P_max::Power = 1e9
+  "Part of the available voltage used for planning"
+  parameter k_v::Real = 0.98
+  "Usable part of the linear modulation range"
+  parameter m_max::Real = 0.95
+  "Number of pole pairs"
+  parameter p::Real
+  "Phase resistance"
+  parameter Rs::Resistance
+  "Direct-axis inductance"
+  parameter Ld::Inductance
+  "Quadrature-axis inductance"
+  parameter Lq::Inductance
+  "Magnet flux linkage, peak"
+  parameter psi_m::MagneticFlux
+  "Limits and motor data in the order that `pmsm_reference` expects"
+  final parameter motor::Real[7] = [i_max, P_max, p, Rs, Ld, Lq, psi_m]
+  "Planned peak phase voltage"
+  variable v_plan::Voltage
+relations
+  v_plan = ifelse(field_weakening, k_v * m_max * v_dc / sqrt(3), 1e6)
+  i_d_ref = pmsm_reference_id(tau_ref, w, v_plan, motor)
+  i_q_ref = pmsm_reference_iq(tau_ref, w, v_plan, motor)
+  tau_max = pmsm_torque_limit(tau_ref, w, v_plan, motor)
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/CurrentReference.svg"},
+    "doc": {"behavior": false}
+  },
+  "_links": {
+    "tau_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 200, "x2": 0, "y2": 300, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 200, "x2": 0, "y2": 300, "rot": 0}
+        }
+      }
+    },
+    "w": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "v_dc": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 700, "x2": 0, "y2": 800, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 700, "x2": 0, "y2": 800, "rot": 0}
+        }
+      }
+    },
+    "i_d_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 200, "x2": 1100, "y2": 300, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 200, "x2": 1100, "y2": 300, "rot": 0}
+        }
+      }
+    },
+    "i_q_ref": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 450, "x2": 1100, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 450, "x2": 1100, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "tau_max": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 700, "x2": 1100, "y2": 800, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 700, "x2": 1100, "y2": 800, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

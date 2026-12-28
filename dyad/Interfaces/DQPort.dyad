@@ -1,0 +1,24 @@
+"""
+Connects three-phase circuits in the rotor (d/q) frame of the connected machine.
+
+Voltages and currents are peak phase values (amplitude-invariant scaling), so the
+power flowing into a component is `1.5*(v_d*i_d + v_q*i_q)`. Voltages are measured
+from the machine neutral and currents are positive when they flow into the component.
+Every component on one connection shares the same rotor frame.
+"""
+connector DQPort
+  "Direct-axis phase voltage, peak"
+  potential v_d::Voltage
+  "Quadrature-axis phase voltage, peak"
+  potential v_q::Voltage
+  "Direct-axis phase current, peak"
+  flow i_d::Current
+  "Quadrature-axis phase current, peak"
+  flow i_q::Current
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/DQPort.svg"},
+    "path": {"stroke": "#372CD5", "strokeWidth": "12"}
+  }
+}
+end

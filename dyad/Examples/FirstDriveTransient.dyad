@@ -1,0 +1,6 @@
+"Runs `FirstDrive` with the settings of its test case."
+analysis FirstDriveTransient
+  extends TransientAnalysis(stop = 0.1, abstol = 1e-7, reltol = 1e-7)
+  model = FirstDrive()
+relations
+end

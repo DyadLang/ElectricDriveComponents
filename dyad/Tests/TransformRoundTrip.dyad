@@ -1,0 +1,118 @@
+"""
+Converts a rotating d/q vector to three-phase signals and back again.
+
+The transforms are inverses, so the output equals the input: d = -3 and q = 7.
+"""
+test component TransformRoundTrip
+  d = BlockComponents.Sources.Constant(k = -3.0) {^d}
+  q = BlockComponents.Sources.Constant(k = 7.0) {^q}
+  theta = BlockComponents.Sources.Ramp(height = 100.0, duration = 1.0, offset = 0.4) {^theta}
+  inverse_park = ElectricDriveComponents.Components.InversePark() {^inverse_park}
+  inverse_clarke = ElectricDriveComponents.Components.InverseClarke() {^inverse_clarke}
+  clarke = ElectricDriveComponents.Components.Clarke() {^clarke}
+  park = ElectricDriveComponents.Components.Park() {^park}
+relations
+  connect(d.y, inverse_park.d) {^id8}
+  connect(q.y, inverse_park.q) {^id9}
+  connect(theta.y, inverse_park.theta, park.theta) {^id10}
+  connect(inverse_park.alpha, inverse_clarke.alpha) {^id11}
+  connect(inverse_park.beta, inverse_clarke.beta) {^id12}
+  connect(inverse_clarke.a, clarke.a) {^id13}
+  connect(inverse_clarke.b, clarke.b) {^id14}
+  connect(inverse_clarke.c, clarke.c) {^id15}
+  connect(clarke.alpha, park.alpha) {^id16}
+  connect(clarke.beta, park.beta) {^id17}
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/TransformRoundTrip.svg"},
+    "tests": {
+      "case1": {
+        "stop": 1.0,
+        "solver": "Auto",
+        "expect": {"final": {"park.d": -3.0, "park.q": 7.0}, "signals": ["inverse_clarke.a"]}
+      }
+    }
+  },
+  "_links": {
+    "d": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 50, "y1": 250, "x2": 150, "y2": 350, "rot": 0}
+        }
+      }
+    },
+    "q": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 50, "y1": 430, "x2": 150, "y2": 530, "rot": 0}
+        }
+      }
+    },
+    "theta": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 50, "y1": 70, "x2": 150, "y2": 170, "rot": 0}
+        }
+      }
+    },
+    "inverse_park": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 230, "y1": 320, "x2": 370, "y2": 460, "rot": 0}
+        }
+      }
+    },
+    "inverse_clarke": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 430, "y1": 320, "x2": 570, "y2": 460, "rot": 0}
+        }
+      }
+    },
+    "clarke": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 630, "y1": 320, "x2": 770, "y2": 460, "rot": 0}
+        }
+      }
+    },
+    "park": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 830, "y1": 320, "x2": 970, "y2": 460, "rot": 0}
+        }
+      }
+    },
+    "id8": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 200, "y": 300}, {"x": 200, "y": 367}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id9": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 200, "y": 480}, {"x": 200, "y": 413}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id10": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": 2, "M": [], "E": -1},
+          {"S": 3, "M": [{"x": 900, "y": 120}], "E": -1}
+        ],
+        "junctions": [{"x": 300, "y": 120}],
+        "renderStyle": "standard"
+      }
+    },
+    "id11": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id12": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id13": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id14": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id15": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id16": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id17": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end

@@ -1,0 +1,55 @@
+"Measures the d- and q-axis currents flowing from `a` to `b` without loss."
+component DQCurrentSensor
+  "Supply side"
+  a = ElectricDriveComponents.Interfaces.DQPort() {^a}
+  "Machine side"
+  b = ElectricDriveComponents.Interfaces.DQPort() {^b}
+  "Direct-axis current from `a` to `b`"
+  i_d = RealOutput() {^i_d}
+  "Quadrature-axis current from `a` to `b`"
+  i_q = RealOutput() {^i_q}
+relations
+  a.v_d = b.v_d
+  a.v_q = b.v_q
+  a.i_d + b.i_d = 0
+  a.i_q + b.i_q = 0
+  i_d = a.i_d
+  i_q = a.i_q
+metadata {
+  "Dyad": {"icons": {"default": "dyad://ElectricDriveComponents/DQCurrentSensor.svg"}},
+  "_links": {
+    "a": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": -50, "y1": 450, "x2": 50, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": -50, "y1": 450, "x2": 50, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "b": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 950, "y1": 450, "x2": 1050, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 950, "y1": 450, "x2": 1050, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "i_d": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 250, "y1": -100, "x2": 350, "y2": 0, "rot": 270},
+          "diagram": {"iconName": "output", "x1": 250, "y1": -100, "x2": 350, "y2": 0, "rot": 270}
+        }
+      }
+    },
+    "i_q": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 650, "y1": -100, "x2": 750, "y2": 0, "rot": 270},
+          "diagram": {"iconName": "output", "x1": 650, "y1": -100, "x2": 750, "y2": 0, "rot": 270}
+        }
+      }
+    }
+  }
+}
+end

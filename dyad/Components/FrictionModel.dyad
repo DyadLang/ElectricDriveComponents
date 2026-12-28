@@ -1,0 +1,11 @@
+"""
+Selects the friction law of `Friction`, with the data that each law needs.
+
+`d` is a viscous coefficient in N·m·s/rad. `tau_C` is the Coulomb torque and `tau_brk` the
+breakaway torque, both in N·m. `w_brk` is the speed of the breakaway peak in rad/s.
+"""
+enum FrictionModel =
+  | NoFriction
+  | Linear(d::Real)
+  | Coulomb(tau_C::Real, d::Real)
+  | Stribeck(tau_brk::Real, tau_C::Real, w_brk::Real, d::Real)

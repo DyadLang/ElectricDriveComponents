@@ -1,0 +1,65 @@
+"""
+Computes the rotor-frame to stationary (inverse Park) transform.
+
+`theta` is the electrical angle from phase a to the d axis: pole pairs times rotor angle.
+"""
+component InversePark
+  "Direct-axis component"
+  d = RealInput() {^d}
+  "Quadrature-axis component"
+  q = RealInput() {^q}
+  "Electrical angle of the d axis"
+  theta = RealInput() {^theta}
+  "Component along phase a"
+  alpha = RealOutput() {^alpha}
+  "Component 90 degrees ahead of phase a"
+  beta = RealOutput() {^beta}
+relations
+  alpha = d * cos(theta) - q * sin(theta)
+  beta = d * sin(theta) + q * cos(theta)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://ElectricDriveComponents/InversePark.svg"}},
+  "_links": {
+    "d": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0}
+        }
+      }
+    },
+    "q": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 616, "x2": 0, "y2": 716, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 616, "x2": 0, "y2": 716, "rot": 0}
+        }
+      }
+    },
+    "theta": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": 450, "y1": -100, "x2": 550, "y2": 0, "rot": 90},
+          "diagram": {"iconName": "input", "x1": 450, "y1": -100, "x2": 550, "y2": 0, "rot": 90}
+        }
+      }
+    },
+    "alpha": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0}
+        }
+      }
+    },
+    "beta": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

@@ -7,7 +7,10 @@
 @doc Markdown.doc"""
    FirstDrive(; name, __overrides)
 
-The first model from the README: a drive on a 270 V battery that spins up an inertia.
+Demonstrates a torque-controlled drive on a 270 V battery that spins up an inertia.
+
+A constant 3.5 N·m on 1.2e-3 kg·m² gives a steady acceleration, so the speed is about
+262 rad/s after 0.09 s of torque. The voltage limit isn't reached.
 """
 @component function FirstDrive(; name = nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -65,9 +68,9 @@ The first model from the README: a drive on a 270 V battery that spins up an ine
   # Subcomponent torque of type BlockComponents.Sources.Step
   __sub_torque_overrides = __pop_subcomponent_overrides!(__overrides, "torque")
   push!(__systems, @named torque = BlockComponents.Sources.Step(; height=3.5, start_time=0.01, __overrides = __sub_torque_overrides))
-  # Subcomponent drive of type ElectricDriveComponents.PMSMDrive
+  # Subcomponent drive of type ElectricDriveComponents.Components.PMSMDrive
   __sub_drive_overrides = __pop_subcomponent_overrides!(__overrides, "drive")
-  push!(__systems, @named drive = ElectricDriveComponents.PMSMDrive(; __overrides = __sub_drive_overrides))
+  push!(__systems, @named drive = ElectricDriveComponents.Components.PMSMDrive(; i_max=Float64(40), w_bw=2 * pi * 1000, J=0.0002, p=Float64(4), Rs=0.2, Ld=0.0005, Lq=0.0005, psi_m=0.052, __overrides = __sub_drive_overrides))
   # Subcomponent load of type RotationalComponents.Components.Inertia
   __sub_load_overrides = __pop_subcomponent_overrides!(__overrides, "load")
   push!(__systems, @named load = RotationalComponents.Components.Inertia(; J=0.001, __overrides = __sub_load_overrides))

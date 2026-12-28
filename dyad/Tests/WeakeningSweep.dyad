@@ -1,0 +1,92 @@
+"""
+Sweeps the q-axis request of `FieldWeakeningReference` from full braking to full drive.
+
+At 170 V and 680 rad/s the current and voltage limits both matter. The request is symmetric
+about zero, so its integral over the sweep is zero.
+"""
+test component WeakeningSweep
+  request = BlockComponents.Sources.Ramp(offset = -35, height = 70, duration = 1) {^request}
+  speed = BlockComponents.Sources.Constant(k = w) {^speed}
+  voltage = BlockComponents.Sources.Constant(k = v_dc) {^voltage}
+  reference = ElectricDriveComponents.Components.FieldWeakeningReference(i_max = 35, p = 4, Rs = 0.2, Ls = 0.5e-3, psi_m = 0.052) {^reference}
+  "Gives the solver a state"
+  timer = BlockComponents.Continuous.Integrator(x0 = 0) {^timer}
+  "Rotor speed"
+  parameter w::AngularVelocity = 680
+  "DC voltage"
+  parameter v_dc::Voltage = 170
+relations
+  connect(request.y, reference.i_q_in, timer.u) {^id6}
+  connect(speed.y, reference.w) {^id7}
+  connect(voltage.y, reference.v_dc) {^id8}
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/WeakeningSweep.svg"},
+    "tests": {
+      "case1": {
+        "stop": 1.0,
+        "solver": "Auto",
+        "abstol": 1e-06,
+        "reltol": 1e-06,
+        "atol": {"timer.y": 0.001, "reference.i_d_ref": 0.1},
+        "expect": {"final": {"timer.y": 0.0}, "signals": ["reference.i_d_ref"]}
+      }
+    }
+  },
+  "_links": {
+    "request": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 145, "y1": 165, "x2": 255, "y2": 275, "rot": 0}
+        }
+      }
+    },
+    "speed": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 145, "y1": 345, "x2": 255, "y2": 455, "rot": 0}
+        }
+      }
+    },
+    "voltage": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 145, "y1": 525, "x2": 255, "y2": 635, "rot": 0}
+        }
+      }
+    },
+    "reference": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 500, "y1": 300, "x2": 700, "y2": 500, "rot": 0}
+        }
+      }
+    },
+    "timer": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 545, "y1": 85, "x2": 655, "y2": 195, "rot": 0}
+        }
+      }
+    },
+    "id6": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": 2, "M": [{"x": 400, "y": 350}], "E": -1},
+          {"S": 3, "M": [{"x": 400, "y": 140}], "E": -1}
+        ],
+        "junctions": [{"x": 400, "y": 220}],
+        "renderStyle": "standard"
+      }
+    },
+    "id7": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id8": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 400, "y": 580}, {"x": 400, "y": 450}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

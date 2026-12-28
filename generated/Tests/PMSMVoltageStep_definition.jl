@@ -7,9 +7,11 @@
 @doc Markdown.doc"""
    PMSMVoltageStep(; name, __overrides)
 
-Motor held at 100 rad/s with a d/q voltage applied from zero current. The motor data are the
-published 2.2 kW interior-magnet motor of the open-source simulator motulator, and
-`test/reference/pmsm_voltage_step.csv` holds that simulator's result.
+Applies a d/q voltage to a motor held at 100 rad/s, starting from zero current.
+
+The motor data are the published 2.2 kW interior-magnet motor of the open-source simulator
+motulator. The expected currents come from that simulator, as recorded in
+`test/reference/pmsm_voltage_step.csv`.
 """
 @component function PMSMVoltageStep(; name = nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -61,12 +63,12 @@ published 2.2 kW interior-magnet motor of the open-source simulator motulator, a
   # Subcomponent v_q of type BlockComponents.Sources.Constant
   __sub_v_q_overrides = __pop_subcomponent_overrides!(__overrides, "v_q")
   push!(__systems, @named v_q = BlockComponents.Sources.Constant(; k=Float64(250.0), __overrides = __sub_v_q_overrides))
-  # Subcomponent source of type ElectricDriveComponents.DQVoltageSource
+  # Subcomponent source of type ElectricDriveComponents.Components.DQVoltageSource
   __sub_source_overrides = __pop_subcomponent_overrides!(__overrides, "source")
-  push!(__systems, @named source = ElectricDriveComponents.DQVoltageSource(; __overrides = __sub_source_overrides))
-  # Subcomponent motor of type ElectricDriveComponents.PMSM
+  push!(__systems, @named source = ElectricDriveComponents.Components.DQVoltageSource(; __overrides = __sub_source_overrides))
+  # Subcomponent motor of type ElectricDriveComponents.Components.PMSM
   __sub_motor_overrides = __pop_subcomponent_overrides!(__overrides, "motor")
-  push!(__systems, @named motor = ElectricDriveComponents.PMSM(; p=Float64(3), Rs=3.6, Ld=0.036, Lq=0.051, psi_m=0.545, J=0.015, __overrides = __sub_motor_overrides))
+  push!(__systems, @named motor = ElectricDriveComponents.Components.PMSM(; p=Float64(3), Rs=3.6, Ld=0.036, Lq=0.051, psi_m=0.545, J=0.015, __overrides = __sub_motor_overrides))
   # Subcomponent w_ref of type BlockComponents.Sources.Constant
   __sub_w_ref_overrides = __pop_subcomponent_overrides!(__overrides, "w_ref")
   push!(__systems, @named w_ref = BlockComponents.Sources.Constant(; k=Float64(100.0), __overrides = __sub_w_ref_overrides))

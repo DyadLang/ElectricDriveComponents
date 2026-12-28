@@ -17,4 +17,5 @@ end
 
 @testset "`ElectricDriveComponents.Examples`" begin
 include("FirstDrive_test.jl")
+include("FrictionCurves_test.jl")
 end

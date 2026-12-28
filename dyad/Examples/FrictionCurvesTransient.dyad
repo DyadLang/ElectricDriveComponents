@@ -1,0 +1,6 @@
+"Runs `FrictionCurves` with the settings of its test case."
+analysis FrictionCurvesTransient
+  extends TransientAnalysis(stop = 1.0, abstol = 1e-6, reltol = 1e-6, saveat = 1e-3)
+  model = FrictionCurves()
+relations
+end

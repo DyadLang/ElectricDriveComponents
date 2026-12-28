@@ -1,0 +1,24 @@
+"""
+Repeats `SurfaceMotorSag` with the sampled current controller.
+
+The q-axis current also stays at 11.3 A.
+"""
+test component SurfaceMotorSagDigital
+  extends SurfaceMotorSag(digital = true)
+relations
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/SurfaceMotorSagDigital.svg"},
+    "tests": {
+      "case1": {
+        "stop": 0.05,
+        "solver": "Auto",
+        "abstol": 1e-07,
+        "reltol": 1e-07,
+        "atol": {"machine.motor.i_q": 0.01, "machine.motor.i_d": 0.05},
+        "expect": {"final": {"machine.motor.i_q": 11.3}, "signals": ["machine.motor.i_d"]}
+      }
+    }
+  }
+}
+end

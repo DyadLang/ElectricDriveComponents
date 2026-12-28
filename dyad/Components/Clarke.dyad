@@ -1,0 +1,65 @@
+"""
+Computes the amplitude-invariant three-phase to two-phase (Clarke) transform.
+
+The zero-sequence part `(a + b + c)/3` is dropped.
+"""
+component Clarke
+  "Phase a"
+  a = RealInput() {^a}
+  "Phase b"
+  b = RealInput() {^b}
+  "Phase c"
+  c = RealInput() {^c}
+  "Component along phase a"
+  alpha = RealOutput() {^alpha}
+  "Component 90 degrees ahead of phase a"
+  beta = RealOutput() {^beta}
+relations
+  alpha = (2 * a - b - c) / 3
+  beta = (b - c) / sqrt(3)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://ElectricDriveComponents/Clarke.svg"}},
+  "_links": {
+    "a": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 200, "x2": 0, "y2": 300, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 200, "x2": 0, "y2": 300, "rot": 0}
+        }
+      }
+    },
+    "b": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 450, "x2": 0, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "c": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 700, "x2": 0, "y2": 800, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 700, "x2": 0, "y2": 800, "rot": 0}
+        }
+      }
+    },
+    "alpha": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 283, "x2": 1100, "y2": 383, "rot": 0}
+        }
+      }
+    },
+    "beta": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0},
+          "diagram": {"iconName": "output", "x1": 1000, "y1": 616, "x2": 1100, "y2": 716, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

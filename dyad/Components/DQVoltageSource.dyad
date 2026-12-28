@@ -1,0 +1,41 @@
+"Applies ideal d- and q-axis voltages, measured from the machine neutral."
+component DQVoltageSource
+  "Direct-axis voltage"
+  v_d = RealInput() {^v_d}
+  "Quadrature-axis voltage"
+  v_q = RealInput() {^v_q}
+  "Terminals"
+  port = ElectricDriveComponents.Interfaces.DQPort() {^port}
+relations
+  port.v_d = v_d
+  port.v_q = v_q
+metadata {
+  "Dyad": {"icons": {"default": "dyad://ElectricDriveComponents/DQVoltageSource.svg"}},
+  "_links": {
+    "v_d": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 283, "x2": 0, "y2": 383, "rot": 0}
+        }
+      }
+    },
+    "v_q": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "input", "x1": -100, "y1": 616, "x2": 0, "y2": 716, "rot": 0},
+          "diagram": {"iconName": "input", "x1": -100, "y1": 616, "x2": 0, "y2": 716, "rot": 0}
+        }
+      }
+    },
+    "port": {
+      "Dyad": {
+        "placement": {
+          "icon": {"iconName": "default", "x1": 950, "y1": 450, "x2": 1050, "y2": 550, "rot": 0},
+          "diagram": {"iconName": "default", "x1": 950, "y1": 450, "x2": 1050, "y2": 550, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

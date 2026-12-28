@@ -1,0 +1,116 @@
+"""
+Demonstrates a torque-controlled drive on a 270 V battery that spins up an inertia.
+
+A constant 3.5 N·m on 1.2e-3 kg·m² gives a steady acceleration, so the speed is about
+262 rad/s after 0.09 s of torque. The voltage limit isn't reached.
+"""
+example component FirstDrive
+  battery_voltage = BlockComponents.Sources.Constant(k = 270) {^battery_voltage}
+  battery = ElectricalComponents.Analog.Sources.VoltageSource() {^battery}
+  ground = ElectricalComponents.Analog.Basic.Ground() {^ground}
+  torque = BlockComponents.Sources.Step(height = 3.5, start_time = 0.01) {^torque}
+  drive = ElectricDriveComponents.Components.PMSMDrive(i_max = 40, w_bw = 2 * pi * 1000, J = 2e-4, p = 4, Rs = 0.2, Ld = 0.5e-3, Lq = 0.5e-3, psi_m = 0.052) {^drive}
+  load = RotationalComponents.Components.Inertia(J = 1e-3) {^load}
+  fixed = RotationalComponents.Components.Fixed() {^fixed}
+relations
+  initial load.phi = 0
+  initial load.w = 0
+  connect(battery_voltage.y, battery.V) {^id8}
+  connect(battery.p, drive.dc_p) {^id9}
+  connect(battery.n, drive.dc_n, ground.g) {^id10}
+  connect(torque.y, drive.tau_ref) {^id11}
+  connect(drive.shaft, load.spline_a) {^id12}
+  connect(drive.housing, fixed.spline) {^id13}
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveComponents/FirstDrive.svg"},
+    "tests": {
+      "case1": {
+        "stop": 0.1,
+        "solver": "AutoImplicit",
+        "abstol": 1e-07,
+        "reltol": 1e-07,
+        "atol": {"load.w": 0.5},
+        "expect": {"final": {"load.w": 262.04}, "signals": ["load.w"]}
+      }
+    }
+  },
+  "_links": {
+    "battery_voltage": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 120, "y1": 420, "x2": 240, "y2": 540, "rot": 0}
+        }
+      }
+    },
+    "battery": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 240, "y1": 640, "x2": 360, "y2": 760, "rot": 0}
+        }
+      }
+    },
+    "ground": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 430, "y1": 800, "x2": 510, "y2": 880, "rot": 0}
+        }
+      }
+    },
+    "torque": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 340, "y1": 360, "x2": 420, "y2": 440, "rot": 0}
+        }
+      }
+    },
+    "drive": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 520, "y1": 300, "x2": 720, "y2": 500, "rot": 0}
+        }
+      }
+    },
+    "load": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 800, "y1": 340, "x2": 920, "y2": 460, "rot": 0}
+        }
+      }
+    },
+    "fixed": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 570, "y1": 590, "x2": 670, "y2": 690, "rot": 0}
+        }
+      }
+    },
+    "id8": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 300, "y": 480}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id9": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 60, "y": 700}, {"x": 60, "y": 340}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id10": {
+      "Dyad": {
+        "edges": [
+          {"S": 1, "M": [], "E": -1},
+          {"S": 2, "M": [{"x": 520, "y": 700}], "E": -1},
+          {"S": 3, "M": [], "E": -1}
+        ],
+        "junctions": [{"x": 470, "y": 700}],
+        "renderStyle": "standard"
+      }
+    },
+    "id11": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id12": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id13": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end

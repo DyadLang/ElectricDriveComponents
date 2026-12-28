@@ -8,8 +8,6 @@ using ModelingToolkit
 import Markdown
 using ModelingToolkit: t_nounits as t
 using OrdinaryDiffEqDefault
-using DyadInterface: ODEAlg, DEVerbosity, OptimizationLevel, SpecializationLevel
-using ModelingToolkit: SymbolicT, toggle_namespacing
 using RuntimeGeneratedFunctions
 RuntimeGeneratedFunctions.init(@__MODULE__)
 
@@ -215,25 +213,3 @@ component.
   return System(Equation[], t, __vars, __params; name, metadata = __metadata)
 end
 
-
-include("AveragedInverter_definition.jl")
-include("Clarke_definition.jl")
-include("CurrentControlledPMSM_definition.jl")
-include("CurrentReference_definition.jl")
-include("DQCurrentController_definition.jl")
-include("DQCurrentSensor_definition.jl")
-include("DQPort_definition.jl")
-include("DQVoltageSource_definition.jl")
-include("DigitalDQCurrentController_definition.jl")
-include("DiscreteDQCurrentController_definition.jl")
-include("FieldWeakeningReference_definition.jl")
-include("FrictionCurvesAnalysis_definition.jl")
-include("FrictionCurves_definition.jl")
-include("Friction_definition.jl")
-include("InverseClarke_definition.jl")
-include("InversePark_definition.jl")
-include("LeadScrewDriveTrain_definition.jl")
-include("LossyGear_definition.jl")
-include("PMSMDrive_definition.jl")
-include("PMSM_definition.jl")
-include("Park_definition.jl")
