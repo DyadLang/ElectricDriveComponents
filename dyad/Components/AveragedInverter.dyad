@@ -14,7 +14,7 @@ component AveragedInverter
   "Negative DC terminal"
   dc_n = Pin() {^dc_n}
   "AC output in the rotor frame"
-  port = ElectricDriveComponents.Interfaces.DQPort() {^port}
+  port = ElectricDriveDemoComponents.Interfaces.DQPort() {^port}
   "Direct-axis voltage command"
   v_d_ref = RealInput() {^v_d_ref}
   "Quadrature-axis voltage command"
@@ -71,7 +71,9 @@ relations
   P_loss = P_cond + P_sw
   v_dc * i_dc = P_ac + P_loss
 metadata {
-  "Dyad": {"icons": {"default": "dyad://ElectricDriveComponents/AveragedInverter.svg"}},
+  "Dyad": {
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/AveragedInverter.svg"}
+  },
   "_links": {
     "dc_p": {
       "Dyad": {

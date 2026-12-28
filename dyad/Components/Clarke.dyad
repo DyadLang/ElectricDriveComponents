@@ -18,7 +18,7 @@ relations
   alpha = (2 * a - b - c) / 3
   beta = (b - c) / sqrt(3)
 metadata {
-  "Dyad": {"icons": {"default": "dyad://ElectricDriveComponents/Clarke.svg"}},
+  "Dyad": {"icons": {"default": "dyad://ElectricDriveDemoComponents/Clarke.svg"}},
   "_links": {
     "a": {
       "Dyad": {

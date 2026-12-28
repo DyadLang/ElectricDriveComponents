@@ -65,18 +65,18 @@ peaks near 0.08 N·m at 2 rad/s.
   # Subcomponent ground of type RotationalComponents.Components.Fixed
   __sub_ground_overrides = __pop_subcomponent_overrides!(__overrides, "ground")
   push!(__systems, @named ground = RotationalComponents.Components.Fixed(; __overrides = __sub_ground_overrides))
-  # Subcomponent f_none of type ElectricDriveComponents.Components.Friction
+  # Subcomponent f_none of type ElectricDriveDemoComponents.Components.Friction
   __sub_f_none_overrides = __pop_subcomponent_overrides!(__overrides, "f_none")
-  push!(__systems, @named f_none = ElectricDriveComponents.Components.Friction(; law=ElectricDriveComponents.Components.FrictionModel.NoFriction(), __overrides = __sub_f_none_overrides))
-  # Subcomponent f_lin of type ElectricDriveComponents.Components.Friction
+  push!(__systems, @named f_none = ElectricDriveDemoComponents.Components.Friction(; law=ElectricDriveDemoComponents.Components.FrictionModel.NoFriction(), __overrides = __sub_f_none_overrides))
+  # Subcomponent f_lin of type ElectricDriveDemoComponents.Components.Friction
   __sub_f_lin_overrides = __pop_subcomponent_overrides!(__overrides, "f_lin")
-  push!(__systems, @named f_lin = ElectricDriveComponents.Components.Friction(; law=ElectricDriveComponents.Components.FrictionModel.Linear(; d=0.0005), __overrides = __sub_f_lin_overrides))
-  # Subcomponent f_coul of type ElectricDriveComponents.Components.Friction
+  push!(__systems, @named f_lin = ElectricDriveDemoComponents.Components.Friction(; law=ElectricDriveDemoComponents.Components.FrictionModel.Linear(; d=0.0005), __overrides = __sub_f_lin_overrides))
+  # Subcomponent f_coul of type ElectricDriveDemoComponents.Components.Friction
   __sub_f_coul_overrides = __pop_subcomponent_overrides!(__overrides, "f_coul")
-  push!(__systems, @named f_coul = ElectricDriveComponents.Components.Friction(; law=ElectricDriveComponents.Components.FrictionModel.Coulomb(; tau_C=0.04, d=0.0005), __overrides = __sub_f_coul_overrides))
-  # Subcomponent f_strib of type ElectricDriveComponents.Components.Friction
+  push!(__systems, @named f_coul = ElectricDriveDemoComponents.Components.Friction(; law=ElectricDriveDemoComponents.Components.FrictionModel.Coulomb(; tau_C=0.04, d=0.0005), __overrides = __sub_f_coul_overrides))
+  # Subcomponent f_strib of type ElectricDriveDemoComponents.Components.Friction
   __sub_f_strib_overrides = __pop_subcomponent_overrides!(__overrides, "f_strib")
-  push!(__systems, @named f_strib = ElectricDriveComponents.Components.Friction(; law=ElectricDriveComponents.Components.FrictionModel.Stribeck(; tau_brk=0.08, tau_C=0.04, w_brk=Float64(2.0), d=0.0005), __overrides = __sub_f_strib_overrides))
+  push!(__systems, @named f_strib = ElectricDriveDemoComponents.Components.Friction(; law=ElectricDriveDemoComponents.Components.FrictionModel.Stribeck(; tau_brk=0.08, tau_C=0.04, w_brk=Float64(2.0), d=0.0005), __overrides = __sub_f_strib_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

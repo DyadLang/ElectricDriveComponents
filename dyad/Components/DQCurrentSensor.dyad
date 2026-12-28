@@ -1,9 +1,9 @@
 "Measures the d- and q-axis currents flowing from `a` to `b` without loss."
 component DQCurrentSensor
   "Supply side"
-  a = ElectricDriveComponents.Interfaces.DQPort() {^a}
+  a = ElectricDriveDemoComponents.Interfaces.DQPort() {^a}
   "Machine side"
-  b = ElectricDriveComponents.Interfaces.DQPort() {^b}
+  b = ElectricDriveDemoComponents.Interfaces.DQPort() {^b}
   "Direct-axis current from `a` to `b`"
   i_d = RealOutput() {^i_d}
   "Quadrature-axis current from `a` to `b`"
@@ -16,7 +16,7 @@ relations
   i_d = a.i_d
   i_q = a.i_q
 metadata {
-  "Dyad": {"icons": {"default": "dyad://ElectricDriveComponents/DQCurrentSensor.svg"}},
+  "Dyad": {"icons": {"default": "dyad://ElectricDriveDemoComponents/DQCurrentSensor.svg"}},
   "_links": {
     "a": {
       "Dyad": {

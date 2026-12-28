@@ -9,7 +9,7 @@ test component SurfaceMotorSagDigital
 relations
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/SurfaceMotorSagDigital.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/SurfaceMotorSagDigital.svg"},
     "tests": {
       "case1": {
         "stop": 0.05,

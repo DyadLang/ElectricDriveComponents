@@ -18,7 +18,7 @@ relations
   alpha = d * cos(theta) - q * sin(theta)
   beta = d * sin(theta) + q * cos(theta)
 metadata {
-  "Dyad": {"icons": {"default": "dyad://ElectricDriveComponents/InversePark.svg"}},
+  "Dyad": {"icons": {"default": "dyad://ElectricDriveDemoComponents/InversePark.svg"}},
   "_links": {
     "d": {
       "Dyad": {

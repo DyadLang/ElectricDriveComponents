@@ -38,7 +38,7 @@ relations
   P_loss = P_a + spline_b.tau * w_a / ratio
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/LossyGear.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/LossyGear.svg"},
     "doc": {"behavior": false}
   },
   "_links": {

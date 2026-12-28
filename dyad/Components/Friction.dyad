@@ -49,7 +49,7 @@ relations
       tau_f = sqrt(2 * exp(1)) * (law.tau_brk - law.tau_C) * exp(-(w / (sqrt(2) * law.w_brk)) ^ 2) * w / (sqrt(2) * law.w_brk) + law.tau_C * tanh(w / (law.w_brk / 10)) + law.d * w
   end
 metadata {
-  "Dyad": {"icons": {"default": "dyad://ElectricDriveComponents/Friction.svg"}},
+  "Dyad": {"icons": {"default": "dyad://ElectricDriveDemoComponents/Friction.svg"}},
   "_links": {
     "spline_a": {
       "Dyad": {

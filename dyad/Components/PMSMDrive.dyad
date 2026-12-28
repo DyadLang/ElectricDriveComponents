@@ -67,7 +67,7 @@ relations
   connect(machine.v_dc, reference.v_dc) {^id18}
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/PMSMDrive.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/PMSMDrive.svg"},
     "doc": {"behavior": false}
   },
   "_links": {

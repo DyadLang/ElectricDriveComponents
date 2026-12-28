@@ -7,10 +7,10 @@ test component TransformRoundTrip
   d = BlockComponents.Sources.Constant(k = -3.0) {^d}
   q = BlockComponents.Sources.Constant(k = 7.0) {^q}
   theta = BlockComponents.Sources.Ramp(height = 100.0, duration = 1.0, offset = 0.4) {^theta}
-  inverse_park = ElectricDriveComponents.Components.InversePark() {^inverse_park}
-  inverse_clarke = ElectricDriveComponents.Components.InverseClarke() {^inverse_clarke}
-  clarke = ElectricDriveComponents.Components.Clarke() {^clarke}
-  park = ElectricDriveComponents.Components.Park() {^park}
+  inverse_park = ElectricDriveDemoComponents.Components.InversePark() {^inverse_park}
+  inverse_clarke = ElectricDriveDemoComponents.Components.InverseClarke() {^inverse_clarke}
+  clarke = ElectricDriveDemoComponents.Components.Clarke() {^clarke}
+  park = ElectricDriveDemoComponents.Components.Park() {^park}
 relations
   connect(d.y, inverse_park.d) {^id8}
   connect(q.y, inverse_park.q) {^id9}
@@ -24,7 +24,7 @@ relations
   connect(clarke.beta, park.beta) {^id17}
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/TransformRoundTrip.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/TransformRoundTrip.svg"},
     "tests": {
       "case1": {
         "stop": 1.0,

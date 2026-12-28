@@ -5,8 +5,8 @@
 
 
 __dyad_run_test_case!(
-  ElectricDriveComponents.Tests.TransformRoundTrip,
-  "case1 for ElectricDriveComponents.Tests.TransformRoundTrip";
+  ElectricDriveDemoComponents.Tests.TransformRoundTrip,
+  "case1 for ElectricDriveDemoComponents.Tests.TransformRoundTrip";
   case_name="case1",
   component_stem="TransformRoundTrip",
   module_path=String["Tests"],

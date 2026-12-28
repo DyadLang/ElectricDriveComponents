@@ -107,7 +107,7 @@ relations
   end
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/CurrentControlledPMSM.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/CurrentControlledPMSM.svg"},
     "doc": {"behavior": false}
   },
   "_links": {

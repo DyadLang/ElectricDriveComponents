@@ -64,18 +64,18 @@ The transforms are inverses, so the output equals the input: d = -3 and q = 7.
   # Subcomponent theta of type BlockComponents.Sources.Ramp
   __sub_theta_overrides = __pop_subcomponent_overrides!(__overrides, "theta")
   push!(__systems, @named theta = BlockComponents.Sources.Ramp(; height=Float64(100.0), duration=Float64(1.0), offset=0.4, __overrides = __sub_theta_overrides))
-  # Subcomponent inverse_park of type ElectricDriveComponents.Components.InversePark
+  # Subcomponent inverse_park of type ElectricDriveDemoComponents.Components.InversePark
   __sub_inverse_park_overrides = __pop_subcomponent_overrides!(__overrides, "inverse_park")
-  push!(__systems, @named inverse_park = ElectricDriveComponents.Components.InversePark(; __overrides = __sub_inverse_park_overrides))
-  # Subcomponent inverse_clarke of type ElectricDriveComponents.Components.InverseClarke
+  push!(__systems, @named inverse_park = ElectricDriveDemoComponents.Components.InversePark(; __overrides = __sub_inverse_park_overrides))
+  # Subcomponent inverse_clarke of type ElectricDriveDemoComponents.Components.InverseClarke
   __sub_inverse_clarke_overrides = __pop_subcomponent_overrides!(__overrides, "inverse_clarke")
-  push!(__systems, @named inverse_clarke = ElectricDriveComponents.Components.InverseClarke(; __overrides = __sub_inverse_clarke_overrides))
-  # Subcomponent clarke of type ElectricDriveComponents.Components.Clarke
+  push!(__systems, @named inverse_clarke = ElectricDriveDemoComponents.Components.InverseClarke(; __overrides = __sub_inverse_clarke_overrides))
+  # Subcomponent clarke of type ElectricDriveDemoComponents.Components.Clarke
   __sub_clarke_overrides = __pop_subcomponent_overrides!(__overrides, "clarke")
-  push!(__systems, @named clarke = ElectricDriveComponents.Components.Clarke(; __overrides = __sub_clarke_overrides))
-  # Subcomponent park of type ElectricDriveComponents.Components.Park
+  push!(__systems, @named clarke = ElectricDriveDemoComponents.Components.Clarke(; __overrides = __sub_clarke_overrides))
+  # Subcomponent park of type ElectricDriveDemoComponents.Components.Park
   __sub_park_overrides = __pop_subcomponent_overrides!(__overrides, "park")
-  push!(__systems, @named park = ElectricDriveComponents.Components.Park(; __overrides = __sub_park_overrides))
+  push!(__systems, @named park = ElectricDriveDemoComponents.Components.Park(; __overrides = __sub_park_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

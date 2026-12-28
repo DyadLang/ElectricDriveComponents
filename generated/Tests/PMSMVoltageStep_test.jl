@@ -5,8 +5,8 @@
 
 
 __dyad_run_test_case!(
-  ElectricDriveComponents.Tests.PMSMVoltageStep,
-  "case1 for ElectricDriveComponents.Tests.PMSMVoltageStep";
+  ElectricDriveDemoComponents.Tests.PMSMVoltageStep,
+  "case1 for ElectricDriveDemoComponents.Tests.PMSMVoltageStep";
   case_name="case1",
   component_stem="PMSMVoltageStep",
   module_path=String["Tests"],

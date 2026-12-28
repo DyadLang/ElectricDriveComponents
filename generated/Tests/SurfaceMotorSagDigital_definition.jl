@@ -82,12 +82,12 @@ checked: between the solver steps of a sampled model, the interpolated current i
   # Subcomponent i_q_cmd of type BlockComponents.Sources.Constant
   __sub_i_q_cmd_overrides = __pop_subcomponent_overrides!(__overrides, "i_q_cmd")
   push!(__systems, @named i_q_cmd = BlockComponents.Sources.Constant(; k=11.3, __overrides = __sub_i_q_cmd_overrides))
-  # Subcomponent reference of type ElectricDriveComponents.Components.FieldWeakeningReference
+  # Subcomponent reference of type ElectricDriveDemoComponents.Components.FieldWeakeningReference
   __sub_reference_overrides = __pop_subcomponent_overrides!(__overrides, "reference")
-  push!(__systems, @named reference = ElectricDriveComponents.Components.FieldWeakeningReference(; enable=enable, i_max=Float64(40), p=Float64(4), Rs=0.2, Ls=0.0005, psi_m=0.052, __overrides = __sub_reference_overrides))
-  # Subcomponent machine of type ElectricDriveComponents.Components.CurrentControlledPMSM
+  push!(__systems, @named reference = ElectricDriveDemoComponents.Components.FieldWeakeningReference(; enable=enable, i_max=Float64(40), p=Float64(4), Rs=0.2, Ls=0.0005, psi_m=0.052, __overrides = __sub_reference_overrides))
+  # Subcomponent machine of type ElectricDriveDemoComponents.Components.CurrentControlledPMSM
   __sub_machine_overrides = __pop_subcomponent_overrides!(__overrides, "machine")
-  push!(__systems, @named machine = ElectricDriveComponents.Components.CurrentControlledPMSM(; digital=digital, w_bw=2 * pi * 1000, J=0.0002, p=Float64(4), Rs=0.2, Ld=0.0005, Lq=0.0005, psi_m=0.052, __overrides = __sub_machine_overrides))
+  push!(__systems, @named machine = ElectricDriveDemoComponents.Components.CurrentControlledPMSM(; digital=digital, w_bw=2 * pi * 1000, J=0.0002, p=Float64(4), Rs=0.2, Ld=0.0005, Lq=0.0005, psi_m=0.052, __overrides = __sub_machine_overrides))
   # Subcomponent w_ref of type BlockComponents.Sources.Constant
   __sub_w_ref_overrides = __pop_subcomponent_overrides!(__overrides, "w_ref")
   push!(__systems, @named w_ref = BlockComponents.Sources.Constant(; k=628.3185, __overrides = __sub_w_ref_overrides))

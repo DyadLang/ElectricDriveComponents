@@ -8,10 +8,10 @@ example component FrictionCurves
   ramp = BlockComponents.Sources.Ramp(offset = -5.0, height = 10.0, duration = 1.0) {^ramp}
   drive = RotationalComponents.Sources.VelocitySource(ref_type = RotationalComponents.Sources.ReferenceType.Exact()) {^drive}
   ground = RotationalComponents.Components.Fixed() {^ground}
-  f_none = ElectricDriveComponents.Components.Friction(law = ElectricDriveComponents.Components.FrictionModel.NoFriction()) {^f_none}
-  f_lin = ElectricDriveComponents.Components.Friction(law = ElectricDriveComponents.Components.FrictionModel.Linear(d = 5e-4)) {^f_lin}
-  f_coul = ElectricDriveComponents.Components.Friction(law = ElectricDriveComponents.Components.FrictionModel.Coulomb(tau_C = 0.04, d = 5e-4)) {^f_coul}
-  f_strib = ElectricDriveComponents.Components.Friction(law = ElectricDriveComponents.Components.FrictionModel.Stribeck(tau_brk = 0.08, tau_C = 0.04, w_brk = 2.0, d = 5e-4)) {^f_strib}
+  f_none = ElectricDriveDemoComponents.Components.Friction(law = ElectricDriveDemoComponents.Components.FrictionModel.NoFriction()) {^f_none}
+  f_lin = ElectricDriveDemoComponents.Components.Friction(law = ElectricDriveDemoComponents.Components.FrictionModel.Linear(d = 5e-4)) {^f_lin}
+  f_coul = ElectricDriveDemoComponents.Components.Friction(law = ElectricDriveDemoComponents.Components.FrictionModel.Coulomb(tau_C = 0.04, d = 5e-4)) {^f_coul}
+  f_strib = ElectricDriveDemoComponents.Components.Friction(law = ElectricDriveDemoComponents.Components.FrictionModel.Stribeck(tau_brk = 0.08, tau_C = 0.04, w_brk = 2.0, d = 5e-4)) {^f_strib}
 relations
   initial drive.spline.phi = 0
   connect(ramp.y, drive.w_ref) {^id8}
@@ -19,7 +19,7 @@ relations
   connect(drive.support, ground.spline, f_none.spline_b, f_lin.spline_b, f_coul.spline_b, f_strib.spline_b) {^id10}
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/FrictionCurves.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/FrictionCurves.svg"},
     "tests": {
       "case1": {
         "stop": 1.0,

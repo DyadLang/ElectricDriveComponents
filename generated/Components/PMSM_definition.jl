@@ -69,7 +69,7 @@ Every component on one connection shares the same rotor frame. ([`DQPort`](@ref)
 | `P_cu`         | Copper loss                         | W  |
 | `P_fe`         | Iron loss                         | W  |
 """
-@component function PMSM(; name = nothing, var"iron_loss"=ElectricDriveComponents.Components.IronLossModel.Lossless(), var"p"=nothing, var"Rs"=nothing, var"Ld"=nothing, var"Lq"=nothing, var"psi_m"=nothing, var"J"=nothing, var"w_reg"=0.5, var"iron_loss__P_h"=nothing, var"iron_loss__P_e"=nothing, var"iron_loss__w_ref"=nothing, __overrides = Dict{String, Any}())
+@component function PMSM(; name = nothing, var"iron_loss"=ElectricDriveDemoComponents.Components.IronLossModel.Lossless(), var"p"=nothing, var"Rs"=nothing, var"Ld"=nothing, var"Lq"=nothing, var"psi_m"=nothing, var"J"=nothing, var"w_reg"=0.5, var"iron_loss__P_h"=nothing, var"iron_loss__P_e"=nothing, var"iron_loss__w_ref"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -113,9 +113,9 @@ Every component on one connection shares the same rotor frame. ([`DQPort`](@ref)
   ### Deferred assignment (default values that depend on final parameters)
 
   ### Symbolic Parameters
-  isnothing(iron_loss__P_h) || __dyad_isa_variant(iron_loss, ElectricDriveComponents.Components.IronLossModel.SpeedDependent) || throw(ArgumentError("iron_loss__P_h only applies when iron_loss is SpeedDependent"))
-  isnothing(iron_loss__P_e) || __dyad_isa_variant(iron_loss, ElectricDriveComponents.Components.IronLossModel.SpeedDependent) || throw(ArgumentError("iron_loss__P_e only applies when iron_loss is SpeedDependent"))
-  isnothing(iron_loss__w_ref) || __dyad_isa_variant(iron_loss, ElectricDriveComponents.Components.IronLossModel.SpeedDependent) || throw(ArgumentError("iron_loss__w_ref only applies when iron_loss is SpeedDependent"))
+  isnothing(iron_loss__P_h) || __dyad_isa_variant(iron_loss, ElectricDriveDemoComponents.Components.IronLossModel.SpeedDependent) || throw(ArgumentError("iron_loss__P_h only applies when iron_loss is SpeedDependent"))
+  isnothing(iron_loss__P_e) || __dyad_isa_variant(iron_loss, ElectricDriveDemoComponents.Components.IronLossModel.SpeedDependent) || throw(ArgumentError("iron_loss__P_e only applies when iron_loss is SpeedDependent"))
+  isnothing(iron_loss__w_ref) || __dyad_isa_variant(iron_loss, ElectricDriveDemoComponents.Components.IronLossModel.SpeedDependent) || throw(ArgumentError("iron_loss__w_ref only applies when iron_loss is SpeedDependent"))
   __local__p = p
   append!(__params, @parameters (p::Real), [description = "Number of pole pairs"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, p, __local__p)
@@ -137,17 +137,17 @@ Every component on one connection shares the same rotor frame. ([`DQPort`](@ref)
   __local__w_reg = w_reg
   append!(__params, @parameters (w_reg::Real), [description = "Speed over which the hysteresis drag changes sign"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, w_reg, __local__w_reg)
-  if __dyad_isa_variant(iron_loss, ElectricDriveComponents.Components.IronLossModel.SpeedDependent)
+  if __dyad_isa_variant(iron_loss, ElectricDriveDemoComponents.Components.IronLossModel.SpeedDependent)
     __local__iron_loss__P_h = isnothing(iron_loss__P_h) ? iron_loss.P_h : iron_loss__P_h
     append!(__params, @parameters (iron_loss__P_h::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, iron_loss__P_h, __local__iron_loss__P_h)
   end
-  if __dyad_isa_variant(iron_loss, ElectricDriveComponents.Components.IronLossModel.SpeedDependent)
+  if __dyad_isa_variant(iron_loss, ElectricDriveDemoComponents.Components.IronLossModel.SpeedDependent)
     __local__iron_loss__P_e = isnothing(iron_loss__P_e) ? iron_loss.P_e : iron_loss__P_e
     append!(__params, @parameters (iron_loss__P_e::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, iron_loss__P_e, __local__iron_loss__P_e)
   end
-  if __dyad_isa_variant(iron_loss, ElectricDriveComponents.Components.IronLossModel.SpeedDependent)
+  if __dyad_isa_variant(iron_loss, ElectricDriveDemoComponents.Components.IronLossModel.SpeedDependent)
     __local__iron_loss__w_ref = isnothing(iron_loss__w_ref) ? iron_loss.w_ref : iron_loss__w_ref
     append!(__params, @parameters (iron_loss__w_ref::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, iron_loss__w_ref, __local__iron_loss__w_ref)
@@ -213,7 +213,7 @@ Every component on one connection shares the same rotor frame. ([`DQPort`](@ref)
   __constants = Any[]
 
   ### Components
-  push!(__systems, @named port = ElectricDriveComponents.Interfaces.DQPort())
+  push!(__systems, @named port = ElectricDriveDemoComponents.Interfaces.DQPort())
   push!(__systems, @named shaft = __Dyad__Spline())
   push!(__systems, @named housing = __Dyad__Spline())
 
@@ -258,10 +258,10 @@ Every component on one connection shares the same rotor frame. ([`DQPort`](@ref)
 
   ### Control Structures
   @__dyad_switch iron_loss begin
-    ElectricDriveComponents.Components.IronLossModel.Lossless => begin
+    ElectricDriveDemoComponents.Components.IronLossModel.Lossless => begin
       push!(__eqs, tau_fe ~ 0)
     end
-    ElectricDriveComponents.Components.IronLossModel.SpeedDependent => begin
+    ElectricDriveDemoComponents.Components.IronLossModel.SpeedDependent => begin
       push!(__eqs, tau_fe ~ iron_loss__P_h / iron_loss__w_ref * tanh(w / w_reg) + iron_loss__P_e / iron_loss__w_ref ^ 2 * w)
     end
   end

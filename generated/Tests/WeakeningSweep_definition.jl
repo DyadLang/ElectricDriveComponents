@@ -82,9 +82,9 @@ about zero, so its integral over the sweep is zero.
   # Subcomponent voltage of type BlockComponents.Sources.Constant
   __sub_voltage_overrides = __pop_subcomponent_overrides!(__overrides, "voltage")
   push!(__systems, @named voltage = BlockComponents.Sources.Constant(; k=v_dc, __overrides = __sub_voltage_overrides))
-  # Subcomponent reference of type ElectricDriveComponents.Components.FieldWeakeningReference
+  # Subcomponent reference of type ElectricDriveDemoComponents.Components.FieldWeakeningReference
   __sub_reference_overrides = __pop_subcomponent_overrides!(__overrides, "reference")
-  push!(__systems, @named reference = ElectricDriveComponents.Components.FieldWeakeningReference(; i_max=Float64(35), p=Float64(4), Rs=0.2, Ls=0.0005, psi_m=0.052, __overrides = __sub_reference_overrides))
+  push!(__systems, @named reference = ElectricDriveDemoComponents.Components.FieldWeakeningReference(; i_max=Float64(35), p=Float64(4), Rs=0.2, Ls=0.0005, psi_m=0.052, __overrides = __sub_reference_overrides))
   # Subcomponent timer of type BlockComponents.Continuous.Integrator
   __sub_timer_overrides = __pop_subcomponent_overrides!(__overrides, "timer")
   push!(__systems, @named timer = BlockComponents.Continuous.Integrator(; x0=Float64(0), __overrides = __sub_timer_overrides))

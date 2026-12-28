@@ -1,5 +1,5 @@
-name = "ElectricDriveComponents"
-uuid = "3071888e-c6a6-45c2-81ff-dc74cfdbdf95"
+name = "ElectricDriveDemoComponents"
+uuid = "17462ed6-dd56-4b9b-9702-f0a31c106538"
 authors = ["JuliaHub"]
 version = "0.1.0"
 

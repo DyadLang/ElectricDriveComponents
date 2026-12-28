@@ -45,7 +45,7 @@ peak, at `w = w_brk`, is `tau_brk` (plus the small viscous term).
 | `w`         | Relative speed, shaft minus housing                         | rad/s  |
 | `tau_f`         | Friction torque, opposing w                         | N.m  |
 """
-@component function Friction(; name = nothing, var"law"=ElectricDriveComponents.Components.FrictionModel.NoFriction(), var"w_reg"=0.05, var"law__d"=nothing, var"law__tau_C"=nothing, var"law__tau_brk"=nothing, var"law__w_brk"=nothing, __overrides = Dict{String, Any}())
+@component function Friction(; name = nothing, var"law"=ElectricDriveDemoComponents.Components.FrictionModel.NoFriction(), var"w_reg"=0.05, var"law__d"=nothing, var"law__tau_C"=nothing, var"law__tau_brk"=nothing, var"law__w_brk"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -84,44 +84,44 @@ peak, at `w = w_brk`, is `tau_brk` (plus the small viscous term).
   ### Deferred assignment (default values that depend on final parameters)
 
   ### Symbolic Parameters
-  isnothing(law__d) || __dyad_isa_variant(law, ElectricDriveComponents.Components.FrictionModel.Linear) || __dyad_isa_variant(law, ElectricDriveComponents.Components.FrictionModel.Coulomb) || __dyad_isa_variant(law, ElectricDriveComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("law__d only applies when law is Linear or Coulomb or Stribeck"))
-  isnothing(law__tau_C) || __dyad_isa_variant(law, ElectricDriveComponents.Components.FrictionModel.Coulomb) || __dyad_isa_variant(law, ElectricDriveComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("law__tau_C only applies when law is Coulomb or Stribeck"))
-  isnothing(law__tau_brk) || __dyad_isa_variant(law, ElectricDriveComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("law__tau_brk only applies when law is Stribeck"))
-  isnothing(law__w_brk) || __dyad_isa_variant(law, ElectricDriveComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("law__w_brk only applies when law is Stribeck"))
+  isnothing(law__d) || __dyad_isa_variant(law, ElectricDriveDemoComponents.Components.FrictionModel.Linear) || __dyad_isa_variant(law, ElectricDriveDemoComponents.Components.FrictionModel.Coulomb) || __dyad_isa_variant(law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("law__d only applies when law is Linear or Coulomb or Stribeck"))
+  isnothing(law__tau_C) || __dyad_isa_variant(law, ElectricDriveDemoComponents.Components.FrictionModel.Coulomb) || __dyad_isa_variant(law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("law__tau_C only applies when law is Coulomb or Stribeck"))
+  isnothing(law__tau_brk) || __dyad_isa_variant(law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("law__tau_brk only applies when law is Stribeck"))
+  isnothing(law__w_brk) || __dyad_isa_variant(law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("law__w_brk only applies when law is Stribeck"))
   __local__w_reg = w_reg
   append!(__params, @parameters (w_reg::Real), [description = "Regularization speed for the Coulomb sign transition"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, w_reg, __local__w_reg)
-  if __dyad_isa_variant(law, ElectricDriveComponents.Components.FrictionModel.Linear)
+  if __dyad_isa_variant(law, ElectricDriveDemoComponents.Components.FrictionModel.Linear)
     __local__law__d = isnothing(law__d) ? law.d : law__d
     append!(__params, @parameters (law__d::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, law__d, __local__law__d)
   end
-  if __dyad_isa_variant(law, ElectricDriveComponents.Components.FrictionModel.Coulomb)
+  if __dyad_isa_variant(law, ElectricDriveDemoComponents.Components.FrictionModel.Coulomb)
     __local__law__tau_C = isnothing(law__tau_C) ? law.tau_C : law__tau_C
     append!(__params, @parameters (law__tau_C::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, law__tau_C, __local__law__tau_C)
   end
-  if __dyad_isa_variant(law, ElectricDriveComponents.Components.FrictionModel.Coulomb)
+  if __dyad_isa_variant(law, ElectricDriveDemoComponents.Components.FrictionModel.Coulomb)
     __local__law__d = isnothing(law__d) ? law.d : law__d
     append!(__params, @parameters (law__d::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, law__d, __local__law__d)
   end
-  if __dyad_isa_variant(law, ElectricDriveComponents.Components.FrictionModel.Stribeck)
+  if __dyad_isa_variant(law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck)
     __local__law__tau_brk = isnothing(law__tau_brk) ? law.tau_brk : law__tau_brk
     append!(__params, @parameters (law__tau_brk::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, law__tau_brk, __local__law__tau_brk)
   end
-  if __dyad_isa_variant(law, ElectricDriveComponents.Components.FrictionModel.Stribeck)
+  if __dyad_isa_variant(law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck)
     __local__law__tau_C = isnothing(law__tau_C) ? law.tau_C : law__tau_C
     append!(__params, @parameters (law__tau_C::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, law__tau_C, __local__law__tau_C)
   end
-  if __dyad_isa_variant(law, ElectricDriveComponents.Components.FrictionModel.Stribeck)
+  if __dyad_isa_variant(law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck)
     __local__law__w_brk = isnothing(law__w_brk) ? law.w_brk : law__w_brk
     append!(__params, @parameters (law__w_brk::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, law__w_brk, __local__law__w_brk)
   end
-  if __dyad_isa_variant(law, ElectricDriveComponents.Components.FrictionModel.Stribeck)
+  if __dyad_isa_variant(law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck)
     __local__law__d = isnothing(law__d) ? law.d : law__d
     append!(__params, @parameters (law__d::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, law__d, __local__law__d)
@@ -175,16 +175,16 @@ peak, at `w = w_brk`, is `tau_brk` (plus the small viscous term).
 
   ### Control Structures
   @__dyad_switch law begin
-    ElectricDriveComponents.Components.FrictionModel.NoFriction => begin
+    ElectricDriveDemoComponents.Components.FrictionModel.NoFriction => begin
       push!(__eqs, tau_f ~ 0)
     end
-    ElectricDriveComponents.Components.FrictionModel.Linear => begin
+    ElectricDriveDemoComponents.Components.FrictionModel.Linear => begin
       push!(__eqs, tau_f ~ law__d * w)
     end
-    ElectricDriveComponents.Components.FrictionModel.Coulomb => begin
+    ElectricDriveDemoComponents.Components.FrictionModel.Coulomb => begin
       push!(__eqs, tau_f ~ law__tau_C * tanh(w / w_reg) + law__d * w)
     end
-    ElectricDriveComponents.Components.FrictionModel.Stribeck => begin
+    ElectricDriveDemoComponents.Components.FrictionModel.Stribeck => begin
       push!(__eqs, tau_f ~ sqrt(2 * exp(1)) * (law__tau_brk - law__tau_C) * exp(-((w / (sqrt(2) * law__w_brk)) ^ 2)) * w / (sqrt(2) * law__w_brk) + law__tau_C * tanh(w / (law__w_brk / 10)) + law__d * w)
     end
   end

@@ -8,8 +8,8 @@ motulator. The expected currents come from that simulator, as recorded in
 test component PMSMVoltageStep
   v_d = BlockComponents.Sources.Constant(k = -150.0) {^v_d}
   v_q = BlockComponents.Sources.Constant(k = 250.0) {^v_q}
-  source = ElectricDriveComponents.Components.DQVoltageSource() {^source}
-  motor = ElectricDriveComponents.Components.PMSM(p = 3, Rs = 3.6, Ld = 0.036, Lq = 0.051, psi_m = 0.545, J = 0.015) {^motor}
+  source = ElectricDriveDemoComponents.Components.DQVoltageSource() {^source}
+  motor = ElectricDriveDemoComponents.Components.PMSM(p = 3, Rs = 3.6, Ld = 0.036, Lq = 0.051, psi_m = 0.545, J = 0.015) {^motor}
   w_ref = BlockComponents.Sources.Constant(k = 100.0) {^w_ref}
   drive = RotationalComponents.Sources.VelocitySource(ref_type = RotationalComponents.Sources.ReferenceType.Exact()) {^drive}
   fixed = RotationalComponents.Components.Fixed() {^fixed}
@@ -25,7 +25,7 @@ relations
   connect(drive.support, motor.housing, fixed.spline) {^id13}
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/PMSMVoltageStep.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/PMSMVoltageStep.svg"},
     "tests": {
       "case1": {
         "stop": 0.1,

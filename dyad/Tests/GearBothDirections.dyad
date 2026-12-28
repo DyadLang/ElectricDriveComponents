@@ -8,7 +8,7 @@ test component GearBothDirections
   torque = BlockComponents.Sources.Step(offset = 2.0, height = -4.0, start_time = 5.0) {^torque}
   source = RotationalComponents.Sources.TorqueSource() {^source}
   rotor = RotationalComponents.Components.Inertia(J = 0.01) {^rotor}
-  gear = ElectricDriveComponents.Components.LossyGear(ratio = 8.0, efficiency = 0.9) {^gear}
+  gear = ElectricDriveDemoComponents.Components.LossyGear(ratio = 8.0, efficiency = 0.9) {^gear}
   load = RotationalComponents.Components.Damper(d = 1.0) {^load}
   fixed = RotationalComponents.Components.Fixed() {^fixed}
   "Energy put in at the fast side"
@@ -33,7 +33,7 @@ relations
   der(E_loss) = gear.P_loss
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/GearBothDirections.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/GearBothDirections.svg"},
     "tests": {
       "case1": {
         "stop": 5.0,

@@ -9,8 +9,8 @@ test component SurfaceMotorSag
   supply = ElectricalComponents.Analog.Sources.VoltageSource() {^supply}
   ground = ElectricalComponents.Analog.Basic.Ground() {^ground}
   i_q_cmd = BlockComponents.Sources.Constant(k = 11.3) {^i_q_cmd}
-  reference = ElectricDriveComponents.Components.FieldWeakeningReference(enable = enable, i_max = 40, p = 4, Rs = 0.2, Ls = 0.5e-3, psi_m = 0.052) {^reference}
-  machine = ElectricDriveComponents.Components.CurrentControlledPMSM(digital = digital, w_bw = 2 * pi * 1000, J = 2e-4, p = 4, Rs = 0.2, Ld = 0.5e-3, Lq = 0.5e-3, psi_m = 0.052) {^machine}
+  reference = ElectricDriveDemoComponents.Components.FieldWeakeningReference(enable = enable, i_max = 40, p = 4, Rs = 0.2, Ls = 0.5e-3, psi_m = 0.052) {^reference}
+  machine = ElectricDriveDemoComponents.Components.CurrentControlledPMSM(digital = digital, w_bw = 2 * pi * 1000, J = 2e-4, p = 4, Rs = 0.2, Ld = 0.5e-3, Lq = 0.5e-3, psi_m = 0.052) {^machine}
   w_ref = BlockComponents.Sources.Constant(k = 628.3185) {^w_ref}
   drive = RotationalComponents.Sources.VelocitySource(ref_type = RotationalComponents.Sources.ReferenceType.Exact()) {^drive}
   fixed = RotationalComponents.Components.Fixed() {^fixed}
@@ -32,7 +32,7 @@ relations
   connect(drive.support, machine.housing, fixed.spline) {^id19}
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/SurfaceMotorSag.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/SurfaceMotorSag.svg"},
     "tests": {
       "case1": {
         "stop": 0.05,

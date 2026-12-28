@@ -82,7 +82,7 @@ relations
   der(x_q) = w_bw * w_dist * Lq * (i_q_ref - i_q) + w_bw * (v_q - u_q)
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/DQCurrentController.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/DQCurrentController.svg"},
     "doc": {"behavior": false}
   },
   "_links": {

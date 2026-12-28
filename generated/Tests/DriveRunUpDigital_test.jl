@@ -5,8 +5,8 @@
 
 
 __dyad_run_test_case!(
-  ElectricDriveComponents.Tests.DriveRunUpDigital,
-  "case1 for ElectricDriveComponents.Tests.DriveRunUpDigital";
+  ElectricDriveDemoComponents.Tests.DriveRunUpDigital,
+  "case1 for ElectricDriveDemoComponents.Tests.DriveRunUpDigital";
   case_name="case1",
   component_stem="DriveRunUpDigital",
   module_path=String["Tests"],

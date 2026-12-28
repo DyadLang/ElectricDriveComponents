@@ -1,7 +1,7 @@
 module PhysicsTests
 
 using DyadInterface: TransientAnalysis, symbolic_container
-import ElectricDriveComponents as EDC
+import ElectricDriveDemoComponents as EDC
 using SciMLBase: successful_retcode
 using Test
 

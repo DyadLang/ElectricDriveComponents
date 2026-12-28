@@ -5,8 +5,8 @@
 
 
 __dyad_run_test_case!(
-  ElectricDriveComponents.Tests.WeakeningSweep,
-  "case1 for ElectricDriveComponents.Tests.WeakeningSweep";
+  ElectricDriveDemoComponents.Tests.WeakeningSweep,
+  "case1 for ElectricDriveDemoComponents.Tests.WeakeningSweep";
   case_name="case1",
   component_stem="WeakeningSweep",
   module_path=String["Tests"],

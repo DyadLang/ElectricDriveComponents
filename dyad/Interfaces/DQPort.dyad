@@ -17,7 +17,7 @@ connector DQPort
   flow i_q::Current
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/DQPort.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/DQPort.svg"},
     "path": {"stroke": "#372CD5", "strokeWidth": "12"}
   }
 }

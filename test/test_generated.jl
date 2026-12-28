@@ -1,6 +1,6 @@
 module GeneratedTests
 
-using ElectricDriveComponents
+using ElectricDriveDemoComponents
 using Test
 
 include("../generated/tests.jl")

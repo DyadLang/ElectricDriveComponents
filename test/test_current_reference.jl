@@ -1,6 +1,6 @@
 module CurrentReferenceTests
 
-import ElectricDriveComponents as EDC
+import ElectricDriveDemoComponents as EDC
 using Test
 
 "Least-current feasible point and largest torque found on a grid."

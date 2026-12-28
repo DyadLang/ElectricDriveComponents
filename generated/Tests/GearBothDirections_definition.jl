@@ -85,9 +85,9 @@ Before the reversal the damper settles at the speed where the output torque,
   # Subcomponent rotor of type RotationalComponents.Components.Inertia
   __sub_rotor_overrides = __pop_subcomponent_overrides!(__overrides, "rotor")
   push!(__systems, @named rotor = RotationalComponents.Components.Inertia(; J=0.01, __overrides = __sub_rotor_overrides))
-  # Subcomponent gear of type ElectricDriveComponents.Components.LossyGear
+  # Subcomponent gear of type ElectricDriveDemoComponents.Components.LossyGear
   __sub_gear_overrides = __pop_subcomponent_overrides!(__overrides, "gear")
-  push!(__systems, @named gear = ElectricDriveComponents.Components.LossyGear(; ratio=Float64(8.0), efficiency=0.9, __overrides = __sub_gear_overrides))
+  push!(__systems, @named gear = ElectricDriveDemoComponents.Components.LossyGear(; ratio=Float64(8.0), efficiency=0.9, __overrides = __sub_gear_overrides))
   # Subcomponent load of type RotationalComponents.Components.Damper
   __sub_load_overrides = __pop_subcomponent_overrides!(__overrides, "load")
   push!(__systems, @named load = RotationalComponents.Components.Damper(; d=Float64(1.0), __overrides = __sub_load_overrides))

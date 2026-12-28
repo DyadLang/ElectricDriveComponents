@@ -87,7 +87,7 @@ relations
   i_q_ref = min(max(i_q_lim, -sqrt(i_max ^ 2 - i_d_ref ^ 2)), sqrt(i_max ^ 2 - i_d_ref ^ 2))
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/FieldWeakeningReference.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/FieldWeakeningReference.svg"},
     "doc": {"behavior": false}
   },
   "_links": {

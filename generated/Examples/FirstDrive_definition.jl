@@ -68,9 +68,9 @@ A constant 3.5 N·m on 1.2e-3 kg·m² gives a steady acceleration, so the speed 
   # Subcomponent torque of type BlockComponents.Sources.Step
   __sub_torque_overrides = __pop_subcomponent_overrides!(__overrides, "torque")
   push!(__systems, @named torque = BlockComponents.Sources.Step(; height=3.5, start_time=0.01, __overrides = __sub_torque_overrides))
-  # Subcomponent drive of type ElectricDriveComponents.Components.PMSMDrive
+  # Subcomponent drive of type ElectricDriveDemoComponents.Components.PMSMDrive
   __sub_drive_overrides = __pop_subcomponent_overrides!(__overrides, "drive")
-  push!(__systems, @named drive = ElectricDriveComponents.Components.PMSMDrive(; i_max=Float64(40), w_bw=2 * pi * 1000, J=0.0002, p=Float64(4), Rs=0.2, Ld=0.0005, Lq=0.0005, psi_m=0.052, __overrides = __sub_drive_overrides))
+  push!(__systems, @named drive = ElectricDriveDemoComponents.Components.PMSMDrive(; i_max=Float64(40), w_bw=2 * pi * 1000, J=0.0002, p=Float64(4), Rs=0.2, Ld=0.0005, Lq=0.0005, psi_m=0.052, __overrides = __sub_drive_overrides))
   # Subcomponent load of type RotationalComponents.Components.Inertia
   __sub_load_overrides = __pop_subcomponent_overrides!(__overrides, "load")
   push!(__systems, @named load = RotationalComponents.Components.Inertia(; J=0.001, __overrides = __sub_load_overrides))

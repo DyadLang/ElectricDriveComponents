@@ -99,7 +99,9 @@ relations
   v_q = v_q_next@(clk-1)
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/DiscreteDQCurrentController.svg"},
+    "icons": {
+      "default": "dyad://ElectricDriveDemoComponents/DiscreteDQCurrentController.svg"
+    },
     "doc": {"behavior": false}
   },
   "_links": {

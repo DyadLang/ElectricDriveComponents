@@ -66,7 +66,7 @@ Every component on one connection shares the same rotor frame. ([`DQPort`](@ref)
   __constants = Any[]
 
   ### Components
-  push!(__systems, @named port = ElectricDriveComponents.Interfaces.DQPort())
+  push!(__systems, @named port = ElectricDriveDemoComponents.Interfaces.DQPort())
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

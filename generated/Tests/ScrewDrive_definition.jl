@@ -68,9 +68,9 @@ The screw turns 0.005 N·m into 31.4 N. The load takes half of it, and the guide
   # Subcomponent load_cmd of type BlockComponents.Sources.Step
   __sub_load_cmd_overrides = __pop_subcomponent_overrides!(__overrides, "load_cmd")
   push!(__systems, @named load_cmd = BlockComponents.Sources.Step(; height=15.70796, start_time=Float64(1.0), __overrides = __sub_load_cmd_overrides))
-  # Subcomponent drivetrain of type ElectricDriveComponents.Components.LeadScrewDriveTrain
+  # Subcomponent drivetrain of type ElectricDriveDemoComponents.Components.LeadScrewDriveTrain
   __sub_drivetrain_overrides = __pop_subcomponent_overrides!(__overrides, "drivetrain")
-  push!(__systems, @named drivetrain = ElectricDriveComponents.Components.LeadScrewDriveTrain(; gear_ratio=Float64(5.0), lead=0.005, J_screw=0.000001, m_carriage=Float64(10.0), d_guide=Float64(100.0), __overrides = __sub_drivetrain_overrides))
+  push!(__systems, @named drivetrain = ElectricDriveDemoComponents.Components.LeadScrewDriveTrain(; gear_ratio=Float64(5.0), lead=0.005, J_screw=0.000001, m_carriage=Float64(10.0), d_guide=Float64(100.0), __overrides = __sub_drivetrain_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

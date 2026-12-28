@@ -51,7 +51,7 @@ Every component on one connection shares the same rotor frame. ([`DQPort`](@ref)
 | `P_sw`         | Switching loss                         | W  |
 | `P_loss`         | Total loss                         | W  |
 """
-@component function AveragedInverter(; name = nothing, var"loss"=ElectricDriveComponents.Components.InverterLossModel.Lossless(), var"m_max"=0.95, var"loss__V_on"=nothing, var"loss__R_on"=nothing, var"loss__E_sw"=nothing, var"loss__V_ref"=nothing, var"loss__f_sw"=nothing, __overrides = Dict{String, Any}())
+@component function AveragedInverter(; name = nothing, var"loss"=ElectricDriveDemoComponents.Components.InverterLossModel.Lossless(), var"m_max"=0.95, var"loss__V_on"=nothing, var"loss__R_on"=nothing, var"loss__E_sw"=nothing, var"loss__V_ref"=nothing, var"loss__f_sw"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -91,55 +91,55 @@ Every component on one connection shares the same rotor frame. ([`DQPort`](@ref)
   ### Deferred assignment (default values that depend on final parameters)
 
   ### Symbolic Parameters
-  isnothing(loss__V_on) || __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.IGBT) || throw(ArgumentError("loss__V_on only applies when loss is IGBT"))
-  isnothing(loss__R_on) || __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("loss__R_on only applies when loss is IGBT or SiC"))
-  isnothing(loss__E_sw) || __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("loss__E_sw only applies when loss is IGBT or SiC"))
-  isnothing(loss__V_ref) || __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("loss__V_ref only applies when loss is IGBT or SiC"))
-  isnothing(loss__f_sw) || __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("loss__f_sw only applies when loss is IGBT or SiC"))
+  isnothing(loss__V_on) || __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT) || throw(ArgumentError("loss__V_on only applies when loss is IGBT"))
+  isnothing(loss__R_on) || __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("loss__R_on only applies when loss is IGBT or SiC"))
+  isnothing(loss__E_sw) || __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("loss__E_sw only applies when loss is IGBT or SiC"))
+  isnothing(loss__V_ref) || __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("loss__V_ref only applies when loss is IGBT or SiC"))
+  isnothing(loss__f_sw) || __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("loss__f_sw only applies when loss is IGBT or SiC"))
   __local__m_max = m_max
   append!(__params, @parameters (m_max::Real), [description = "Usable part of the linear modulation range"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, m_max, __local__m_max)
-  if __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.IGBT)
+  if __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT)
     __local__loss__V_on = isnothing(loss__V_on) ? loss.V_on : loss__V_on
     append!(__params, @parameters (loss__V_on::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, loss__V_on, __local__loss__V_on)
   end
-  if __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.IGBT)
+  if __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT)
     __local__loss__R_on = isnothing(loss__R_on) ? loss.R_on : loss__R_on
     append!(__params, @parameters (loss__R_on::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, loss__R_on, __local__loss__R_on)
   end
-  if __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.IGBT)
+  if __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT)
     __local__loss__E_sw = isnothing(loss__E_sw) ? loss.E_sw : loss__E_sw
     append!(__params, @parameters (loss__E_sw::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, loss__E_sw, __local__loss__E_sw)
   end
-  if __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.IGBT)
+  if __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT)
     __local__loss__V_ref = isnothing(loss__V_ref) ? loss.V_ref : loss__V_ref
     append!(__params, @parameters (loss__V_ref::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, loss__V_ref, __local__loss__V_ref)
   end
-  if __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.IGBT)
+  if __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT)
     __local__loss__f_sw = isnothing(loss__f_sw) ? loss.f_sw : loss__f_sw
     append!(__params, @parameters (loss__f_sw::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, loss__f_sw, __local__loss__f_sw)
   end
-  if __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.SiC)
+  if __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC)
     __local__loss__R_on = isnothing(loss__R_on) ? loss.R_on : loss__R_on
     append!(__params, @parameters (loss__R_on::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, loss__R_on, __local__loss__R_on)
   end
-  if __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.SiC)
+  if __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC)
     __local__loss__E_sw = isnothing(loss__E_sw) ? loss.E_sw : loss__E_sw
     append!(__params, @parameters (loss__E_sw::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, loss__E_sw, __local__loss__E_sw)
   end
-  if __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.SiC)
+  if __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC)
     __local__loss__V_ref = isnothing(loss__V_ref) ? loss.V_ref : loss__V_ref
     append!(__params, @parameters (loss__V_ref::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, loss__V_ref, __local__loss__V_ref)
   end
-  if __dyad_isa_variant(loss, ElectricDriveComponents.Components.InverterLossModel.SiC)
+  if __dyad_isa_variant(loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC)
     __local__loss__f_sw = isnothing(loss__f_sw) ? loss.f_sw : loss__f_sw
     append!(__params, @parameters (loss__f_sw::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, loss__f_sw, __local__loss__f_sw)
@@ -201,7 +201,7 @@ Every component on one connection shares the same rotor frame. ([`DQPort`](@ref)
   ### Components
   push!(__systems, @named dc_p = __Dyad__Pin())
   push!(__systems, @named dc_n = __Dyad__Pin())
-  push!(__systems, @named port = ElectricDriveComponents.Interfaces.DQPort())
+  push!(__systems, @named port = ElectricDriveDemoComponents.Interfaces.DQPort())
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -239,15 +239,15 @@ Every component on one connection shares the same rotor frame. ([`DQPort`](@ref)
 
   ### Control Structures
   @__dyad_switch loss begin
-    ElectricDriveComponents.Components.InverterLossModel.Lossless => begin
+    ElectricDriveDemoComponents.Components.InverterLossModel.Lossless => begin
       push!(__eqs, P_cond ~ 0)
       push!(__eqs, P_sw ~ 0)
     end
-    ElectricDriveComponents.Components.InverterLossModel.IGBT => begin
+    ElectricDriveDemoComponents.Components.InverterLossModel.IGBT => begin
       push!(__eqs, P_cond ~ 6 / pi * loss__V_on * i_s + 1.5 * loss__R_on * i_s ^ 2)
       push!(__eqs, P_sw ~ 6 / pi * loss__f_sw * loss__E_sw * v_dc / loss__V_ref * i_s)
     end
-    ElectricDriveComponents.Components.InverterLossModel.SiC => begin
+    ElectricDriveDemoComponents.Components.InverterLossModel.SiC => begin
       push!(__eqs, P_cond ~ 1.5 * loss__R_on * i_s ^ 2)
       push!(__eqs, P_sw ~ 6 / pi * loss__f_sw * loss__E_sw * v_dc / loss__V_ref * i_s)
     end

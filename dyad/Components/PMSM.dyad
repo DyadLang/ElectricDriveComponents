@@ -22,7 +22,7 @@ Iron loss depends on speed only, so it isn't reduced by field weakening.
 """
 component PMSM
   "Stator terminals in the rotor frame"
-  port = ElectricDriveComponents.Interfaces.DQPort() {^port}
+  port = ElectricDriveDemoComponents.Interfaces.DQPort() {^port}
   "Rotor shaft"
   shaft = Spline() {^shaft}
   "Motor housing"
@@ -91,7 +91,7 @@ relations
   P_fe = tau_fe * w
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/PMSM.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/PMSM.svg"},
     "doc": {"behavior": false}
   },
   "_links": {

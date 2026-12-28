@@ -5,8 +5,8 @@
 
 
 __dyad_run_test_case!(
-  ElectricDriveComponents.Examples.FrictionCurves,
-  "case1 for ElectricDriveComponents.Examples.FrictionCurves";
+  ElectricDriveDemoComponents.Examples.FrictionCurves,
+  "case1 for ElectricDriveDemoComponents.Examples.FrictionCurves";
   case_name="case1",
   component_stem="FrictionCurves",
   module_path=String["Examples"],

@@ -5,12 +5,12 @@ component DQVoltageSource
   "Quadrature-axis voltage"
   v_q = RealInput() {^v_q}
   "Terminals"
-  port = ElectricDriveComponents.Interfaces.DQPort() {^port}
+  port = ElectricDriveDemoComponents.Interfaces.DQPort() {^port}
 relations
   port.v_d = v_d
   port.v_q = v_q
 metadata {
-  "Dyad": {"icons": {"default": "dyad://ElectricDriveComponents/DQVoltageSource.svg"}},
+  "Dyad": {"icons": {"default": "dyad://ElectricDriveDemoComponents/DQVoltageSource.svg"}},
   "_links": {
     "v_d": {
       "Dyad": {

@@ -9,7 +9,7 @@ example component FirstDrive
   battery = ElectricalComponents.Analog.Sources.VoltageSource() {^battery}
   ground = ElectricalComponents.Analog.Basic.Ground() {^ground}
   torque = BlockComponents.Sources.Step(height = 3.5, start_time = 0.01) {^torque}
-  drive = ElectricDriveComponents.Components.PMSMDrive(i_max = 40, w_bw = 2 * pi * 1000, J = 2e-4, p = 4, Rs = 0.2, Ld = 0.5e-3, Lq = 0.5e-3, psi_m = 0.052) {^drive}
+  drive = ElectricDriveDemoComponents.Components.PMSMDrive(i_max = 40, w_bw = 2 * pi * 1000, J = 2e-4, p = 4, Rs = 0.2, Ld = 0.5e-3, Lq = 0.5e-3, psi_m = 0.052) {^drive}
   load = RotationalComponents.Components.Inertia(J = 1e-3) {^load}
   fixed = RotationalComponents.Components.Fixed() {^fixed}
 relations
@@ -23,7 +23,7 @@ relations
   connect(drive.housing, fixed.spline) {^id13}
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/FirstDrive.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/FirstDrive.svg"},
     "tests": {
       "case1": {
         "stop": 0.1,

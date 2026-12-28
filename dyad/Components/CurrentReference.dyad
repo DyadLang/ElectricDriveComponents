@@ -58,7 +58,7 @@ relations
   tau_max = pmsm_torque_limit(tau_ref, w, v_plan, motor)
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/CurrentReference.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/CurrentReference.svg"},
     "doc": {"behavior": false}
   },
   "_links": {

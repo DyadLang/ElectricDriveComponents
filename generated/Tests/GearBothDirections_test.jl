@@ -5,8 +5,8 @@
 
 
 __dyad_run_test_case!(
-  ElectricDriveComponents.Tests.GearBothDirections,
-  "case1 for ElectricDriveComponents.Tests.GearBothDirections";
+  ElectricDriveDemoComponents.Tests.GearBothDirections,
+  "case1 for ElectricDriveDemoComponents.Tests.GearBothDirections";
   case_name="case1",
   component_stem="GearBothDirections",
   module_path=String["Tests"],

@@ -9,7 +9,7 @@ test component ScrewDrive
   drive = RotationalComponents.Sources.TorqueSource() {^drive}
   fixed = RotationalComponents.Components.Fixed() {^fixed}
   load_cmd = BlockComponents.Sources.Step(height = 15.70796, start_time = 1.0) {^load_cmd}
-  drivetrain = ElectricDriveComponents.Components.LeadScrewDriveTrain(gear_ratio = 5.0, lead = 0.005, J_screw = 1e-6, m_carriage = 10.0, d_guide = 100.0) {^drivetrain}
+  drivetrain = ElectricDriveDemoComponents.Components.LeadScrewDriveTrain(gear_ratio = 5.0, lead = 0.005, J_screw = 1e-6, m_carriage = 10.0, d_guide = 100.0) {^drivetrain}
 relations
   initial drivetrain.carriage_mass.s = 0.0
   initial drivetrain.carriage_mass.v = 0.0
@@ -19,7 +19,7 @@ relations
   connect(load_cmd.y, drivetrain.f_load) {^id9}
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/ScrewDrive.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/ScrewDrive.svg"},
     "tests": {
       "case1": {
         "stop": 2.0,

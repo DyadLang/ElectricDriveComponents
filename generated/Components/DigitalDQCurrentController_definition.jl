@@ -148,9 +148,9 @@ output. It has the same connections as the continuous `DQCurrentController`.
   # Subcomponent s_v_dc of type DiscreteComponents.Sampler
   __sub_s_v_dc_overrides = __pop_subcomponent_overrides!(__overrides, "s_v_dc")
   push!(__systems, @named s_v_dc = DiscreteComponents.Sampler(; __overrides = __sub_s_v_dc_overrides))
-  # Subcomponent control of type ElectricDriveComponents.Components.DiscreteDQCurrentController
+  # Subcomponent control of type ElectricDriveDemoComponents.Components.DiscreteDQCurrentController
   __sub_control_overrides = __pop_subcomponent_overrides!(__overrides, "control")
-  push!(__systems, @named control = ElectricDriveComponents.Components.DiscreteDQCurrentController(; Ts=Ts, w_bw=w_bw, w_dist=w_dist, p=p, Rs=Rs, Ld=Ld, Lq=Lq, psi_m=psi_m, m_max=m_max, __overrides = __sub_control_overrides))
+  push!(__systems, @named control = ElectricDriveDemoComponents.Components.DiscreteDQCurrentController(; Ts=Ts, w_bw=w_bw, w_dist=w_dist, p=p, Rs=Rs, Ld=Ld, Lq=Lq, psi_m=psi_m, m_max=m_max, __overrides = __sub_control_overrides))
   # Subcomponent hold_d of type DiscreteComponents.ZeroOrderHold
   __sub_hold_d_overrides = __pop_subcomponent_overrides!(__overrides, "hold_d")
   push!(__systems, @named hold_d = DiscreteComponents.ZeroOrderHold(; __overrides = __sub_hold_d_overrides))

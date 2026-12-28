@@ -1,6 +1,6 @@
 module ExampleTests
 
-import ElectricDriveComponents as EDC
+import ElectricDriveDemoComponents as EDC
 import JSON
 using Test
 

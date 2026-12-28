@@ -8,7 +8,7 @@ test component WeakeningSweep
   request = BlockComponents.Sources.Ramp(offset = -35, height = 70, duration = 1) {^request}
   speed = BlockComponents.Sources.Constant(k = w) {^speed}
   voltage = BlockComponents.Sources.Constant(k = v_dc) {^voltage}
-  reference = ElectricDriveComponents.Components.FieldWeakeningReference(i_max = 35, p = 4, Rs = 0.2, Ls = 0.5e-3, psi_m = 0.052) {^reference}
+  reference = ElectricDriveDemoComponents.Components.FieldWeakeningReference(i_max = 35, p = 4, Rs = 0.2, Ls = 0.5e-3, psi_m = 0.052) {^reference}
   "Gives the solver a state"
   timer = BlockComponents.Continuous.Integrator(x0 = 0) {^timer}
   "Rotor speed"
@@ -21,7 +21,7 @@ relations
   connect(voltage.y, reference.v_dc) {^id8}
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/WeakeningSweep.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/WeakeningSweep.svg"},
     "tests": {
       "case1": {
         "stop": 1.0,

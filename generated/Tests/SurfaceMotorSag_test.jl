@@ -5,8 +5,8 @@
 
 
 __dyad_run_test_case!(
-  ElectricDriveComponents.Tests.SurfaceMotorSag,
-  "case1 for ElectricDriveComponents.Tests.SurfaceMotorSag";
+  ElectricDriveDemoComponents.Tests.SurfaceMotorSag,
+  "case1 for ElectricDriveDemoComponents.Tests.SurfaceMotorSag";
   case_name="case1",
   component_stem="SurfaceMotorSag",
   module_path=String["Tests"],

@@ -5,8 +5,8 @@
 
 
 __dyad_run_test_case!(
-  ElectricDriveComponents.Examples.FirstDrive,
-  "case1 for ElectricDriveComponents.Examples.FirstDrive";
+  ElectricDriveDemoComponents.Examples.FirstDrive,
+  "case1 for ElectricDriveDemoComponents.Examples.FirstDrive";
   case_name="case1",
   component_stem="FirstDrive",
   module_path=String["Examples"],

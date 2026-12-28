@@ -43,7 +43,7 @@ It holds `CurrentReference` followed by `CurrentControlledPMSM`. See those two c
  * `housing` - This connector represents a rotational spline with angle and torque as the potential and flow variables, respectively. ([`Spline`](@ref))
  * `tau_max` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
-@component function PMSMDrive(; name = nothing, var"digital"=false, var"Ts"=0.00005, var"with_delay"=false, var"inverter_loss"=ElectricDriveComponents.Components.InverterLossModel.Lossless(), var"iron_loss"=ElectricDriveComponents.Components.IronLossModel.Lossless(), var"field_weakening"=true, var"i_max"=nothing, var"P_max"=Float64(1000000000.0), var"k_v"=0.98, var"m_max"=0.95, var"w_bw"=nothing, var"p"=nothing, var"Rs"=nothing, var"Ld"=nothing, var"Lq"=nothing, var"psi_m"=nothing, var"J"=nothing, var"w_dist"=nothing, var"inverter_loss__V_on"=nothing, var"inverter_loss__R_on"=nothing, var"inverter_loss__E_sw"=nothing, var"inverter_loss__V_ref"=nothing, var"inverter_loss__f_sw"=nothing, var"iron_loss__P_h"=nothing, var"iron_loss__P_e"=nothing, var"iron_loss__w_ref"=nothing, __overrides = Dict{String, Any}())
+@component function PMSMDrive(; name = nothing, var"digital"=false, var"Ts"=0.00005, var"with_delay"=false, var"inverter_loss"=ElectricDriveDemoComponents.Components.InverterLossModel.Lossless(), var"iron_loss"=ElectricDriveDemoComponents.Components.IronLossModel.Lossless(), var"field_weakening"=true, var"i_max"=nothing, var"P_max"=Float64(1000000000.0), var"k_v"=0.98, var"m_max"=0.95, var"w_bw"=nothing, var"p"=nothing, var"Rs"=nothing, var"Ld"=nothing, var"Lq"=nothing, var"psi_m"=nothing, var"J"=nothing, var"w_dist"=nothing, var"inverter_loss__V_on"=nothing, var"inverter_loss__R_on"=nothing, var"inverter_loss__E_sw"=nothing, var"inverter_loss__V_ref"=nothing, var"inverter_loss__f_sw"=nothing, var"iron_loss__P_h"=nothing, var"iron_loss__P_e"=nothing, var"iron_loss__w_ref"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -105,14 +105,14 @@ It holds `CurrentReference` followed by `CurrentControlledPMSM`. See those two c
   ### Deferred assignment (default values that depend on final parameters)
 
   ### Symbolic Parameters
-  isnothing(inverter_loss__V_on) || __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.IGBT) || throw(ArgumentError("inverter_loss__V_on only applies when inverter_loss is IGBT"))
-  isnothing(inverter_loss__R_on) || __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("inverter_loss__R_on only applies when inverter_loss is IGBT or SiC"))
-  isnothing(inverter_loss__E_sw) || __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("inverter_loss__E_sw only applies when inverter_loss is IGBT or SiC"))
-  isnothing(inverter_loss__V_ref) || __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("inverter_loss__V_ref only applies when inverter_loss is IGBT or SiC"))
-  isnothing(inverter_loss__f_sw) || __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("inverter_loss__f_sw only applies when inverter_loss is IGBT or SiC"))
-  isnothing(iron_loss__P_h) || __dyad_isa_variant(iron_loss, ElectricDriveComponents.Components.IronLossModel.SpeedDependent) || throw(ArgumentError("iron_loss__P_h only applies when iron_loss is SpeedDependent"))
-  isnothing(iron_loss__P_e) || __dyad_isa_variant(iron_loss, ElectricDriveComponents.Components.IronLossModel.SpeedDependent) || throw(ArgumentError("iron_loss__P_e only applies when iron_loss is SpeedDependent"))
-  isnothing(iron_loss__w_ref) || __dyad_isa_variant(iron_loss, ElectricDriveComponents.Components.IronLossModel.SpeedDependent) || throw(ArgumentError("iron_loss__w_ref only applies when iron_loss is SpeedDependent"))
+  isnothing(inverter_loss__V_on) || __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT) || throw(ArgumentError("inverter_loss__V_on only applies when inverter_loss is IGBT"))
+  isnothing(inverter_loss__R_on) || __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("inverter_loss__R_on only applies when inverter_loss is IGBT or SiC"))
+  isnothing(inverter_loss__E_sw) || __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("inverter_loss__E_sw only applies when inverter_loss is IGBT or SiC"))
+  isnothing(inverter_loss__V_ref) || __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("inverter_loss__V_ref only applies when inverter_loss is IGBT or SiC"))
+  isnothing(inverter_loss__f_sw) || __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT) || __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC) || throw(ArgumentError("inverter_loss__f_sw only applies when inverter_loss is IGBT or SiC"))
+  isnothing(iron_loss__P_h) || __dyad_isa_variant(iron_loss, ElectricDriveDemoComponents.Components.IronLossModel.SpeedDependent) || throw(ArgumentError("iron_loss__P_h only applies when iron_loss is SpeedDependent"))
+  isnothing(iron_loss__P_e) || __dyad_isa_variant(iron_loss, ElectricDriveDemoComponents.Components.IronLossModel.SpeedDependent) || throw(ArgumentError("iron_loss__P_e only applies when iron_loss is SpeedDependent"))
+  isnothing(iron_loss__w_ref) || __dyad_isa_variant(iron_loss, ElectricDriveDemoComponents.Components.IronLossModel.SpeedDependent) || throw(ArgumentError("iron_loss__w_ref only applies when iron_loss is SpeedDependent"))
   __local__field_weakening = field_weakening
   append!(__params, @parameters (field_weakening::Bool), [description = "Turns field weakening on"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, field_weakening, __local__field_weakening)
@@ -152,62 +152,62 @@ It holds `CurrentReference` followed by `CurrentControlledPMSM`. See those two c
   __local__J = J
   append!(__params, @parameters (J::Real), [description = "Rotor inertia"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, J, __local__J)
-  if __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.IGBT)
+  if __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT)
     __local__inverter_loss__V_on = isnothing(inverter_loss__V_on) ? inverter_loss.V_on : inverter_loss__V_on
     append!(__params, @parameters (inverter_loss__V_on::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, inverter_loss__V_on, __local__inverter_loss__V_on)
   end
-  if __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.IGBT)
+  if __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT)
     __local__inverter_loss__R_on = isnothing(inverter_loss__R_on) ? inverter_loss.R_on : inverter_loss__R_on
     append!(__params, @parameters (inverter_loss__R_on::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, inverter_loss__R_on, __local__inverter_loss__R_on)
   end
-  if __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.IGBT)
+  if __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT)
     __local__inverter_loss__E_sw = isnothing(inverter_loss__E_sw) ? inverter_loss.E_sw : inverter_loss__E_sw
     append!(__params, @parameters (inverter_loss__E_sw::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, inverter_loss__E_sw, __local__inverter_loss__E_sw)
   end
-  if __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.IGBT)
+  if __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT)
     __local__inverter_loss__V_ref = isnothing(inverter_loss__V_ref) ? inverter_loss.V_ref : inverter_loss__V_ref
     append!(__params, @parameters (inverter_loss__V_ref::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, inverter_loss__V_ref, __local__inverter_loss__V_ref)
   end
-  if __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.IGBT)
+  if __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.IGBT)
     __local__inverter_loss__f_sw = isnothing(inverter_loss__f_sw) ? inverter_loss.f_sw : inverter_loss__f_sw
     append!(__params, @parameters (inverter_loss__f_sw::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, inverter_loss__f_sw, __local__inverter_loss__f_sw)
   end
-  if __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.SiC)
+  if __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC)
     __local__inverter_loss__R_on = isnothing(inverter_loss__R_on) ? inverter_loss.R_on : inverter_loss__R_on
     append!(__params, @parameters (inverter_loss__R_on::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, inverter_loss__R_on, __local__inverter_loss__R_on)
   end
-  if __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.SiC)
+  if __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC)
     __local__inverter_loss__E_sw = isnothing(inverter_loss__E_sw) ? inverter_loss.E_sw : inverter_loss__E_sw
     append!(__params, @parameters (inverter_loss__E_sw::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, inverter_loss__E_sw, __local__inverter_loss__E_sw)
   end
-  if __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.SiC)
+  if __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC)
     __local__inverter_loss__V_ref = isnothing(inverter_loss__V_ref) ? inverter_loss.V_ref : inverter_loss__V_ref
     append!(__params, @parameters (inverter_loss__V_ref::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, inverter_loss__V_ref, __local__inverter_loss__V_ref)
   end
-  if __dyad_isa_variant(inverter_loss, ElectricDriveComponents.Components.InverterLossModel.SiC)
+  if __dyad_isa_variant(inverter_loss, ElectricDriveDemoComponents.Components.InverterLossModel.SiC)
     __local__inverter_loss__f_sw = isnothing(inverter_loss__f_sw) ? inverter_loss.f_sw : inverter_loss__f_sw
     append!(__params, @parameters (inverter_loss__f_sw::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, inverter_loss__f_sw, __local__inverter_loss__f_sw)
   end
-  if __dyad_isa_variant(iron_loss, ElectricDriveComponents.Components.IronLossModel.SpeedDependent)
+  if __dyad_isa_variant(iron_loss, ElectricDriveDemoComponents.Components.IronLossModel.SpeedDependent)
     __local__iron_loss__P_h = isnothing(iron_loss__P_h) ? iron_loss.P_h : iron_loss__P_h
     append!(__params, @parameters (iron_loss__P_h::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, iron_loss__P_h, __local__iron_loss__P_h)
   end
-  if __dyad_isa_variant(iron_loss, ElectricDriveComponents.Components.IronLossModel.SpeedDependent)
+  if __dyad_isa_variant(iron_loss, ElectricDriveDemoComponents.Components.IronLossModel.SpeedDependent)
     __local__iron_loss__P_e = isnothing(iron_loss__P_e) ? iron_loss.P_e : iron_loss__P_e
     append!(__params, @parameters (iron_loss__P_e::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, iron_loss__P_e, __local__iron_loss__P_e)
   end
-  if __dyad_isa_variant(iron_loss, ElectricDriveComponents.Components.IronLossModel.SpeedDependent)
+  if __dyad_isa_variant(iron_loss, ElectricDriveDemoComponents.Components.IronLossModel.SpeedDependent)
     __local__iron_loss__w_ref = isnothing(iron_loss__w_ref) ? iron_loss.w_ref : iron_loss__w_ref
     append!(__params, @parameters (iron_loss__w_ref::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, iron_loss__w_ref, __local__iron_loss__w_ref)
@@ -231,12 +231,12 @@ It holds `CurrentReference` followed by `CurrentControlledPMSM`. See those two c
   push!(__systems, @named dc_n = __Dyad__Pin())
   push!(__systems, @named shaft = __Dyad__Spline())
   push!(__systems, @named housing = __Dyad__Spline())
-  # Subcomponent reference of type ElectricDriveComponents.Components.CurrentReference
+  # Subcomponent reference of type ElectricDriveDemoComponents.Components.CurrentReference
   __sub_reference_overrides = __pop_subcomponent_overrides!(__overrides, "reference")
-  push!(__systems, @named reference = ElectricDriveComponents.Components.CurrentReference(; field_weakening=field_weakening, i_max=i_max, P_max=P_max, k_v=k_v, m_max=m_max, p=p, Rs=Rs, Ld=Ld, Lq=Lq, psi_m=psi_m, __overrides = __sub_reference_overrides))
-  # Subcomponent machine of type ElectricDriveComponents.Components.CurrentControlledPMSM
+  push!(__systems, @named reference = ElectricDriveDemoComponents.Components.CurrentReference(; field_weakening=field_weakening, i_max=i_max, P_max=P_max, k_v=k_v, m_max=m_max, p=p, Rs=Rs, Ld=Ld, Lq=Lq, psi_m=psi_m, __overrides = __sub_reference_overrides))
+  # Subcomponent machine of type ElectricDriveDemoComponents.Components.CurrentControlledPMSM
   __sub_machine_overrides = __pop_subcomponent_overrides!(__overrides, "machine")
-  push!(__systems, @named machine = ElectricDriveComponents.Components.CurrentControlledPMSM(; digital=digital, Ts=Ts, with_delay=with_delay, inverter_loss=inverter_loss, iron_loss=iron_loss, w_bw=w_bw, w_dist=w_dist, m_max=m_max, J=J, p=p, Rs=Rs, Ld=Ld, Lq=Lq, psi_m=psi_m, __overrides = __sub_machine_overrides))
+  push!(__systems, @named machine = ElectricDriveDemoComponents.Components.CurrentControlledPMSM(; digital=digital, Ts=Ts, with_delay=with_delay, inverter_loss=inverter_loss, iron_loss=iron_loss, w_bw=w_bw, w_dist=w_dist, m_max=m_max, J=J, p=p, Rs=Rs, Ld=Ld, Lq=Lq, psi_m=psi_m, __overrides = __sub_machine_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

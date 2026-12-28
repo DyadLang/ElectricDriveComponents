@@ -68,7 +68,7 @@ relations
   connect(hold_q.y, v_q) {^id34}
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/DigitalDQCurrentController.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/DigitalDQCurrentController.svg"},
     "doc": {"behavior": false}
   },
   "_links": {

@@ -53,7 +53,7 @@ relations
   connect(f_load, load_force.f) {^id22}
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://ElectricDriveComponents/LeadScrewDriveTrain.svg"},
+    "icons": {"default": "dyad://ElectricDriveDemoComponents/LeadScrewDriveTrain.svg"},
     "labels": [
       {"label": "$(instance)", "layer": "icon", "x": 500, "y": 1100, "rot": 0},
       {

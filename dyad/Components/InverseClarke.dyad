@@ -19,7 +19,7 @@ relations
   b = (sqrt(3) * beta - alpha) / 2
   c = -(sqrt(3) * beta + alpha) / 2
 metadata {
-  "Dyad": {"icons": {"default": "dyad://ElectricDriveComponents/InverseClarke.svg"}},
+  "Dyad": {"icons": {"default": "dyad://ElectricDriveDemoComponents/InverseClarke.svg"}},
   "_links": {
     "alpha": {
       "Dyad": {

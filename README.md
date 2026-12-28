@@ -1,4 +1,4 @@
-# ElectricDriveComponents
+# ElectricDriveDemoComponents
 
 Building blocks for permanent-magnet motor drives in [Dyad](https://help.juliahub.com/dyad):
 a d/q motor, an averaged inverter with losses, field-oriented control, field weakening and
@@ -10,8 +10,8 @@ doesn't have to resolve the PWM.
 
 ## What's inside
 
-Parts are in `ElectricDriveComponents.Components`, and the `DQPort` connector is in
-`ElectricDriveComponents.Interfaces`.
+Parts are in `ElectricDriveDemoComponents.Components`, and the `DQPort` connector is in
+`ElectricDriveDemoComponents.Interfaces`.
 
 | Component | Purpose |
 |---|---|
@@ -44,7 +44,7 @@ component MyDrive
   battery = ElectricalComponents.Analog.Sources.VoltageSource()
   ground = ElectricalComponents.Analog.Basic.Ground()
   torque = BlockComponents.Sources.Step(height = 3.5, start_time = 0.01)
-  drive = ElectricDriveComponents.Components.PMSMDrive(
+  drive = ElectricDriveDemoComponents.Components.PMSMDrive(
     i_max = 40, w_bw = 2 * pi * 1000, J = 2e-4,
     p = 4, Rs = 0.2, Ld = 0.5e-3, Lq = 0.5e-3, psi_m = 0.052)
   load = RotationalComponents.Components.Inertia(J = 1e-3)
@@ -64,15 +64,15 @@ end
 This is `Examples.FirstDrive` in the library. Run it with:
 
 ```julia
-using ElectricDriveComponents
-ElectricDriveComponents.Examples.FirstDriveTransient()
+using ElectricDriveDemoComponents
+ElectricDriveDemoComponents.Examples.FirstDriveTransient()
 ```
 
 The drive has no loss until you choose a loss model. To add one, pass your device data, for
 example:
 
 ```dyad
-inverter_loss = ElectricDriveComponents.Components.InverterLossModel.SiC(
+inverter_loss = ElectricDriveDemoComponents.Components.InverterLossModel.SiC(
   R_on = 2.5e-3, E_sw = 3.0e-5, V_ref = 400.0, f_sw = 5000.0)
 ```
 

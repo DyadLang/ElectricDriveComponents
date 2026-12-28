@@ -35,7 +35,7 @@ ground inside the component.
  * `carriage` - This connector represents a mechanical flange with position and force as the potential and flow variables, respectively. ([`Flange`](@ref))
  * `f_load` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
 """
-@component function LeadScrewDriveTrain(; name = nothing, var"friction_law"=ElectricDriveComponents.Components.FrictionModel.NoFriction(), var"gear_ratio"=nothing, var"lead"=nothing, var"J_screw"=nothing, var"m_carriage"=nothing, var"d_guide"=nothing, var"friction_law__d"=nothing, var"friction_law__tau_C"=nothing, var"friction_law__tau_brk"=nothing, var"friction_law__w_brk"=nothing, __overrides = Dict{String, Any}())
+@component function LeadScrewDriveTrain(; name = nothing, var"friction_law"=ElectricDriveDemoComponents.Components.FrictionModel.NoFriction(), var"gear_ratio"=nothing, var"lead"=nothing, var"J_screw"=nothing, var"m_carriage"=nothing, var"d_guide"=nothing, var"friction_law__d"=nothing, var"friction_law__tau_C"=nothing, var"friction_law__tau_brk"=nothing, var"friction_law__w_brk"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -78,10 +78,10 @@ ground inside the component.
   ### Deferred assignment (default values that depend on final parameters)
 
   ### Symbolic Parameters
-  isnothing(friction_law__d) || __dyad_isa_variant(friction_law, ElectricDriveComponents.Components.FrictionModel.Linear) || __dyad_isa_variant(friction_law, ElectricDriveComponents.Components.FrictionModel.Coulomb) || __dyad_isa_variant(friction_law, ElectricDriveComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("friction_law__d only applies when friction_law is Linear or Coulomb or Stribeck"))
-  isnothing(friction_law__tau_C) || __dyad_isa_variant(friction_law, ElectricDriveComponents.Components.FrictionModel.Coulomb) || __dyad_isa_variant(friction_law, ElectricDriveComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("friction_law__tau_C only applies when friction_law is Coulomb or Stribeck"))
-  isnothing(friction_law__tau_brk) || __dyad_isa_variant(friction_law, ElectricDriveComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("friction_law__tau_brk only applies when friction_law is Stribeck"))
-  isnothing(friction_law__w_brk) || __dyad_isa_variant(friction_law, ElectricDriveComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("friction_law__w_brk only applies when friction_law is Stribeck"))
+  isnothing(friction_law__d) || __dyad_isa_variant(friction_law, ElectricDriveDemoComponents.Components.FrictionModel.Linear) || __dyad_isa_variant(friction_law, ElectricDriveDemoComponents.Components.FrictionModel.Coulomb) || __dyad_isa_variant(friction_law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("friction_law__d only applies when friction_law is Linear or Coulomb or Stribeck"))
+  isnothing(friction_law__tau_C) || __dyad_isa_variant(friction_law, ElectricDriveDemoComponents.Components.FrictionModel.Coulomb) || __dyad_isa_variant(friction_law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("friction_law__tau_C only applies when friction_law is Coulomb or Stribeck"))
+  isnothing(friction_law__tau_brk) || __dyad_isa_variant(friction_law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("friction_law__tau_brk only applies when friction_law is Stribeck"))
+  isnothing(friction_law__w_brk) || __dyad_isa_variant(friction_law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck) || throw(ArgumentError("friction_law__w_brk only applies when friction_law is Stribeck"))
   __local__gear_ratio = gear_ratio
   append!(__params, @parameters (gear_ratio::Real), [description = "Gearbox reduction ratio (motor speed / screw speed)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, gear_ratio, __local__gear_ratio)
@@ -97,37 +97,37 @@ ground inside the component.
   __local__d_guide = d_guide
   append!(__params, @parameters (d_guide::Real), [description = "Viscous friction coefficient of the carriage guide"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, d_guide, __local__d_guide)
-  if __dyad_isa_variant(friction_law, ElectricDriveComponents.Components.FrictionModel.Linear)
+  if __dyad_isa_variant(friction_law, ElectricDriveDemoComponents.Components.FrictionModel.Linear)
     __local__friction_law__d = isnothing(friction_law__d) ? friction_law.d : friction_law__d
     append!(__params, @parameters (friction_law__d::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, friction_law__d, __local__friction_law__d)
   end
-  if __dyad_isa_variant(friction_law, ElectricDriveComponents.Components.FrictionModel.Coulomb)
+  if __dyad_isa_variant(friction_law, ElectricDriveDemoComponents.Components.FrictionModel.Coulomb)
     __local__friction_law__tau_C = isnothing(friction_law__tau_C) ? friction_law.tau_C : friction_law__tau_C
     append!(__params, @parameters (friction_law__tau_C::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, friction_law__tau_C, __local__friction_law__tau_C)
   end
-  if __dyad_isa_variant(friction_law, ElectricDriveComponents.Components.FrictionModel.Coulomb)
+  if __dyad_isa_variant(friction_law, ElectricDriveDemoComponents.Components.FrictionModel.Coulomb)
     __local__friction_law__d = isnothing(friction_law__d) ? friction_law.d : friction_law__d
     append!(__params, @parameters (friction_law__d::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, friction_law__d, __local__friction_law__d)
   end
-  if __dyad_isa_variant(friction_law, ElectricDriveComponents.Components.FrictionModel.Stribeck)
+  if __dyad_isa_variant(friction_law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck)
     __local__friction_law__tau_brk = isnothing(friction_law__tau_brk) ? friction_law.tau_brk : friction_law__tau_brk
     append!(__params, @parameters (friction_law__tau_brk::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, friction_law__tau_brk, __local__friction_law__tau_brk)
   end
-  if __dyad_isa_variant(friction_law, ElectricDriveComponents.Components.FrictionModel.Stribeck)
+  if __dyad_isa_variant(friction_law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck)
     __local__friction_law__tau_C = isnothing(friction_law__tau_C) ? friction_law.tau_C : friction_law__tau_C
     append!(__params, @parameters (friction_law__tau_C::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, friction_law__tau_C, __local__friction_law__tau_C)
   end
-  if __dyad_isa_variant(friction_law, ElectricDriveComponents.Components.FrictionModel.Stribeck)
+  if __dyad_isa_variant(friction_law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck)
     __local__friction_law__w_brk = isnothing(friction_law__w_brk) ? friction_law.w_brk : friction_law__w_brk
     append!(__params, @parameters (friction_law__w_brk::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, friction_law__w_brk, __local__friction_law__w_brk)
   end
-  if __dyad_isa_variant(friction_law, ElectricDriveComponents.Components.FrictionModel.Stribeck)
+  if __dyad_isa_variant(friction_law, ElectricDriveDemoComponents.Components.FrictionModel.Stribeck)
     __local__friction_law__d = isnothing(friction_law__d) ? friction_law.d : friction_law__d
     append!(__params, @parameters (friction_law__d::Real))
     __dyad_seed_parameter!(__initial_conditions, __bindings, friction_law__d, __local__friction_law__d)
@@ -154,9 +154,9 @@ ground inside the component.
   # Subcomponent screw_inertia of type RotationalComponents.Components.Inertia
   __sub_screw_inertia_overrides = __pop_subcomponent_overrides!(__overrides, "screw_inertia")
   push!(__systems, @named screw_inertia = RotationalComponents.Components.Inertia(; J=J_screw, __overrides = __sub_screw_inertia_overrides))
-  # Subcomponent friction of type ElectricDriveComponents.Components.Friction
+  # Subcomponent friction of type ElectricDriveDemoComponents.Components.Friction
   __sub_friction_overrides = __pop_subcomponent_overrides!(__overrides, "friction")
-  push!(__systems, @named friction = ElectricDriveComponents.Components.Friction(; law=friction_law, __overrides = __sub_friction_overrides))
+  push!(__systems, @named friction = ElectricDriveDemoComponents.Components.Friction(; law=friction_law, __overrides = __sub_friction_overrides))
   # Subcomponent lead_screw of type TranslationalComponents.Components.IdealGearR2T
   __sub_lead_screw_overrides = __pop_subcomponent_overrides!(__overrides, "lead_screw")
   push!(__systems, @named lead_screw = TranslationalComponents.Components.IdealGearR2T(; ratio=2 * pi / lead, __overrides = __sub_lead_screw_overrides))
